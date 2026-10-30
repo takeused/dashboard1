@@ -14,7 +14,7 @@ const EXCLUDED = new Set(['260628 insight']);
 // 비공개 프로젝트 폴더명은 공개 저장소에 남기지 않도록 gitignore된 로컬 파일(한 줄당 폴더명)에서 읽는다.
 const localExclude = path.join(__dirname, '..', '.scan-exclude.local');
 if (fs.existsSync(localExclude)) {
-  fs.readFileSync(localExclude, 'utf8').split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(n => EXCLUDED.add(n));
+  fs.readFileSync(localExclude, 'utf8').split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#')).forEach(n => EXCLUDED.add(n));
 }
 
 // "260622 dashboard" → "2026-06-22" (폴더명 앞 6자리 YYMMDD 관례)
