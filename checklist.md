@@ -101,6 +101,7 @@
 - [x] 다른 세션이 82 → 94로 늘린 내역을 반영, 비공개로 정한 프로젝트 1건을 projects.json에서 제거 (94 → 93)
 - [x] scan-folders.js가 gitignore된 `.scan-exclude.local`(한 줄당 폴더명)을 읽어 제외 — 비공개 폴더명이 공개 저장소에 남지 않게 분리
 - [x] 10월 신규 폴더 3건 추가 (EmbeddingGemma 2·REA 실습·ASTRA 사이트, 93 → 96), 인라인 배열 96건 확인
+- [x] 2026-10-30: 신규 폴더 1건 추가(Scientific Agent Skills 연구 기획 실습, 96 → 97)
 - 비공개 프로젝트는 **projects.json·문서 어디에도 이름을 적지 말 것**. 제외는 `.scan-exclude.local`에만 기록 (git 이력에 이미 올라간 항목은 별도 정리 필요)
 - 파일 1개짜리 개인 자료 폴더(엑셀 로드맵, 맛집 목록 md)는 큐레이션 대상에서 제외
 
