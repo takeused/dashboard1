@@ -520,25 +520,8 @@ a:focus-visible,
 .network-view{
   border:1px solid var(--hairline);
   background:var(--canvas);
-  position:relative;height:600px;overflow:hidden;
+  position:relative;overflow:hidden;
 }
-#tagMapSvg{display:block;width:100%;height:100%;cursor:grab}
-.network-edge{stroke:var(--hairline);stroke-width:1;pointer-events:none;transition:stroke .18s,stroke-opacity .18s,stroke-width .18s,opacity .3s}
-.network-edge.dim{stroke-opacity:0.05 !important}
-.network-edge.highlight{stroke:var(--primary) !important;stroke-opacity:0.85 !important;stroke-width:2}
-.network-node{cursor:pointer;transition:opacity .3s,transform .35s cubic-bezier(.34,1.56,.64,1);transform-origin:center;transform-box:fill-box}
-.network-node:hover{transform:scale(1.25)}
-.network-node.dim{opacity:0.15}
-.network-node.active{stroke:#161616 !important;stroke-width:2 !important}
-.network-label{
-  font-family:'IBM Plex Sans',sans-serif;font-size:10px;font-weight:400;
-  fill:var(--ink);pointer-events:none;letter-spacing:0.16px;
-  paint-order:stroke;stroke:var(--canvas);stroke-width:3;stroke-linejoin:round;
-  opacity:0.78;transition:opacity .18s,font-weight .15s;
-}
-.network-label.dim{opacity:0.12}
-.network-label.active{opacity:1;font-weight:600;font-size:11px}
-
 .replay-date{
   font-size:12px;color:var(--ink-muted);letter-spacing:0.32px;
   min-width:84px;font-variant-numeric:tabular-nums;
@@ -573,19 +556,13 @@ a:focus-visible,
 }
 .network-legend-item{display:inline-flex;align-items:center;gap:6px}
 .network-legend-swatch{width:10px;height:10px;display:inline-block}
-.network-empty{
-  display:flex;align-items:center;justify-content:center;
-  height:100%;color:var(--ink-subtle);
-  font-size:14px;letter-spacing:0.16px;
-}
-
-/* 네트워크 그래프 (Canvas) */
-#networkView{
+/* 그래프 (Canvas) — 네트워크 뷰·기술 지도 공용 */
+.network-view{
   height:clamp(520px,74vh,820px);
   background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--primary) 5%,var(--canvas)),var(--canvas) 70%);
 }
-#networkView:fullscreen{height:100vh;border:0}
-#networkCanvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.network-view:fullscreen{height:100vh;border:0}
+.network-view canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .network-tools{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;border:1px solid var(--hairline);background:var(--canvas)}
 .network-tools button{width:36px;height:36px;display:grid;place-items:center;background:none;border:0;color:var(--ink-muted);cursor:pointer}
 .network-tools button[hidden]{display:none}
@@ -603,9 +580,10 @@ a:focus-visible,
 .network-panel .check{display:flex;align-items:center;gap:8px;cursor:pointer}
 .network-panel button{font:inherit;padding:6px;background:var(--surface-1);border:1px solid var(--hairline);color:var(--ink);cursor:pointer}
 .network-panel button:hover{background:var(--surface-2)}
-#networkInfo{width:280px;max-height:calc(100% - 76px);overflow-y:auto;overscroll-behavior:contain}
-#networkInfo.visible{animation:netInfoIn .28s cubic-bezier(.2,.8,.2,1)}
+.network-info{width:280px;max-height:calc(100% - 76px);overflow-y:auto;overscroll-behavior:contain}
+.network-info.visible{animation:netInfoIn .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes netInfoIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.network-info-head{margin:12px 0 4px}
 .network-nb{
   display:flex;gap:8px;align-items:baseline;width:100%;padding:6px 4px;text-align:left;
   background:none;border:0;border-top:1px solid var(--hairline);
@@ -618,8 +596,8 @@ a:focus-visible,
 .network-legend-ring{width:10px;height:10px;border:1.5px solid var(--ink-muted);border-radius:50%}
 .network-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:640px){
-  #networkInfo{left:8px;right:8px;top:auto;bottom:74px;width:auto;max-width:none;max-height:42%}
-  #networkView .network-legend{gap:6px 12px;padding:8px 12px;font-size:10px}
+  .network-info{left:8px;right:8px;top:auto;bottom:74px;width:auto;max-width:none;max-height:42%}
+  .network-view .network-legend{gap:6px 12px;padding:8px 12px;font-size:10px}
 }
 
 /* ── Command Palette ─────────────────────────────────────── */
@@ -867,32 +845,8 @@ a:focus-visible,
 
     <div class="timeline" id="timeline"></div>
     <div class="timeline" id="wipBoard" hidden></div>
-    <div class="network-view" id="networkView" hidden>
-      <canvas id="networkCanvas" tabindex="0" role="application"></canvas>
-      <div class="network-tools">
-        <button type="button" data-tool="panel" aria-expanded="false" aria-controls="networkPanel" title="그래프 조절" aria-label="그래프 조절"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4.5h7M12.5 4.5H14M2 11.5h1.5M7 11.5h7"/><circle cx="10.7" cy="4.5" r="1.7"/><circle cx="5.2" cy="11.5" r="1.7"/></svg></button>
-        <button type="button" data-tool="in" title="확대" aria-label="확대"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
-        <button type="button" data-tool="out" title="축소" aria-label="축소"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8h10"/></svg></button>
-        <button type="button" data-tool="fit" title="화면에 맞추기" aria-label="화면에 맞추기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2.6M8 11.9v2.6M1.5 8h2.6M11.9 8h2.6"/></svg></button>
-        <button type="button" data-tool="full" title="전체 화면" aria-label="전체 화면"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
-      </div>
-      <div class="network-panel" id="networkPanel" hidden>
-        <label>반발력<input type="range" data-opt="repel" min="0.2" max="3" step="0.05"></label>
-        <label>연결 거리<input type="range" data-opt="link" min="0.3" max="3" step="0.05"></label>
-        <label>중심 인력<input type="range" data-opt="center" min="0.2" max="3" step="0.05"></label>
-        <label>점 크기<input type="range" data-opt="size" min="0.5" max="2" step="0.05"></label>
-        <label class="check"><input type="checkbox" data-opt="group">카테고리별로 모으기</label>
-        <label class="check"><input type="checkbox" data-opt="hideOrphan">연결 없는 점 숨기기</label>
-        <button type="button" data-tool="reset">기본값으로</button>
-      </div>
-      <div class="network-info" id="networkInfo"></div>
-      <div class="network-legend" id="networkLegend"></div>
-      <div id="networkLive" class="network-live" aria-live="polite"></div>
-    </div>
-    <div class="network-view" id="tagMapView" hidden>
-      <svg id="tagMapSvg" xmlns="http://www.w3.org/2000/svg"></svg>
-      <div class="network-legend" id="tagMapLegend"></div>
-    </div>
+    <div class="network-view" id="networkView" hidden></div>
+    <div class="network-view" id="tagMapView" hidden></div>
 
   </div>
 </section>
@@ -1031,8 +985,6 @@ let currentSort   = 'desc';      // 'desc'(최신순) | 'asc'(오래된순)
 let currentMonth  = 'all';       // 월 필터 — URL(?month=YYYY-MM) 딥링크로 진입, 칩으로 해제
 let paletteActive = 0;
 let paletteItems  = [];
-
-let tagVB         = { x:0, y:0, w:1100, h:600 };  // 기술 지도 팬/줌 viewBox (필터 재렌더에도 유지)
 
 // 즐겨찾기 — 프로젝트명(name)을 키로 localStorage에 영속 저장
 let favOnly = false;   // '즐겨찾기만 보기' 토글
@@ -1211,10 +1163,10 @@ function render(){
 
   if(currentView === 'network'){
     tl.hidden = true; nv.hidden = false; tm.hidden = true; dt.hidden = true;
-    renderNetwork(filtered);
+    networkGraph.render(filtered);
   } else if(currentView === 'tagmap'){
     tl.hidden = true; nv.hidden = true; tm.hidden = false; dt.hidden = true;
-    renderTagMap(filtered);
+    tagGraph.render(filtered);
   } else if(currentView === 'wip'){
     tl.hidden = true; nv.hidden = true; tm.hidden = true; dt.hidden = true;
     renderWipBoard(filtered);
@@ -1708,11 +1660,9 @@ function startReplay(){
   replayActive = true;
   document.getElementById('replayBtn').textContent = '⏹ 정지';
 
-  // 네트워크 뷰: 전체 렌더 후 전부 숨김 — 날짜마다 팝 등장
-  if(currentView === 'network'){
-    replayInternal = true; renderNetwork(base); replayInternal = false;
-    ngReplayStart();
-  }
+  // 그래프 뷰: 모두 비운 뒤 날짜마다 팝 등장
+  const graph = GRAPHS[currentView];
+  if(graph) graph.replayStart();
 
   let i = 0;
   const stepMs = Math.max(140, Math.min(320, Math.round(15000 / dates.length)));
@@ -1720,8 +1670,9 @@ function startReplay(){
     if(!replayActive) return;
     const cursor = dates[i];
     document.getElementById('replayDate').textContent = cursor;
-    updateReplayFrame(base.filter(p => p.date <= cursor));
-    if(currentView === 'network') ngReplayStep(cursor);
+    const subset = base.filter(p => p.date <= cursor);
+    updateReplayFrame(subset);
+    if(graph) graph.replayStep(subset);
     i++;
     if(i < dates.length) replayTimer = setTimeout(step, stepMs);
     else { haltReplay(); render(); renderSummary(); }   // 피날레 — 누적 곡선 draw 재생
@@ -1742,820 +1693,735 @@ function jumpToDate(ymd){
   }, 100);
 }
 
-/* ── 네트워크 그래프 엔진 (Canvas) ──────────────────────── */
+/* ── 그래프 엔진 (Canvas) — 네트워크 뷰·기술 지도 공용 ──── */
 // 옵시디언 그래프 뷰처럼 항상 살아있는 force 그래프. 라이브러리 없이 Canvas 2D로 그린다.
-// 노드·링크 객체는 1회만 만들고, 필터가 바뀌면 vis 플래그만 바꿔 자리를 옮기는 과정이 이어져 보이게 한다.
-const NET_W = 1100, NET_H = 600;   // 기술 지도(SVG)의 viewBox 크기
+// createGraph(cfg)가 화면마다 독립된 상태(NG)를 갖는다. 노드·링크 객체는 1회만 만들고,
+// 필터가 바뀌면 표시 여부만 바꿔 자리를 옮기는 과정이 이어져 보이게 한다.
 const NG_DEFAULTS = { repel:1, link:1, center:1, size:1, hideOrphan:false, group:false };
 const NG_CATS = [['ai','AI / LLM'],['data','데이터'],['doc','문서'],['mcp','MCP'],['util','유틸'],['finance','재테크']];
-let NG = null;
+const graphShell = id => `
+  <canvas id="${id}Canvas" tabindex="0" role="application"></canvas>
+  <div class="network-tools">
+    <button type="button" data-tool="panel" aria-expanded="false" aria-controls="${id}Panel" title="그래프 조절" aria-label="그래프 조절"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4.5h7M12.5 4.5H14M2 11.5h1.5M7 11.5h7"/><circle cx="10.7" cy="4.5" r="1.7"/><circle cx="5.2" cy="11.5" r="1.7"/></svg></button>
+    <button type="button" data-tool="in" title="확대" aria-label="확대"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+    <button type="button" data-tool="out" title="축소" aria-label="축소"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+    <button type="button" data-tool="fit" title="화면에 맞추기" aria-label="화면에 맞추기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2.6M8 11.9v2.6M1.5 8h2.6M11.9 8h2.6"/></svg></button>
+    <button type="button" data-tool="full" title="전체 화면" aria-label="전체 화면"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
+  </div>
+  <div class="network-panel" id="${id}Panel" hidden>
+    <label>반발력<input type="range" data-opt="repel" min="0.2" max="3" step="0.05"></label>
+    <label>연결 거리<input type="range" data-opt="link" min="0.3" max="3" step="0.05"></label>
+    <label>중심 인력<input type="range" data-opt="center" min="0.2" max="3" step="0.05"></label>
+    <label>점 크기<input type="range" data-opt="size" min="0.5" max="2" step="0.05"></label>
+    <label class="check"><input type="checkbox" data-opt="group">카테고리별로 모으기</label>
+    <label class="check"><input type="checkbox" data-opt="hideOrphan">연결 없는 점 숨기기</label>
+    <button type="button" data-tool="reset">기본값으로</button>
+  </div>
+  <div class="network-info" id="${id}Info"></div>
+  <div class="network-legend" id="${id}Legend"></div>
+  <div id="${id}Live" class="network-live" aria-live="polite"></div>`;
 
-function ngInit(){
-  if(NG) return NG;
-  const nodes = projects.map((p, i) => {
-    const a = i * 2.39996, r = 26 * Math.sqrt(i + 1);   // 해바라기 배열에서 출발
-    return { i, p, cat:p.cat, x:Math.cos(a)*r, y:Math.sin(a)*r, vx:0, vy:0, r:6, deg:0, nb:new Map(),
-      vis:false, on:true, pop:0, popV:0, wait:0, em:1, lab:0, side:1, ph:i*1.7, dx:0, dy:0,
-      short: p.name.length > 16 ? p.name.slice(0,15) + '…' : p.name };
-  });
-  const links = [];
-  for(let a=0; a<nodes.length; a++){
-    const ta = new Set(nodes[a].p.tags);
-    for(let b=a+1; b<nodes.length; b++){
-      const w = nodes[b].p.tags.filter(t => ta.has(t)).length;
-      if(w >= 2) links.push({ a:nodes[a], b:nodes[b], w, o:0, hi:0 });
+function createGraph(cfg){
+  let NG = null;
+  const el = part => document.getElementById(cfg.id + part);
+
+  function ngInit(){
+    if(NG) return;
+    el('View').innerHTML = graphShell(cfg.id);
+    const { nodes, links } = cfg.build();
+    nodes.forEach((n, i) => {
+      const a = i * 2.39996, r = 26 * Math.sqrt(i + 1);   // 해바라기 배열에서 출발
+      Object.assign(n, { i, x:Math.cos(a)*r, y:Math.sin(a)*r, vx:0, vy:0, r:6, rT:6, deg:0, nb:new Map(),
+        vis:false, pop:0, popV:0, wait:0, em:1, lab:0, side:1, ph:i*1.7, dx:0, dy:0,
+        short: n.name.length > 16 ? n.name.slice(0,15) + '…' : n.name });
+    });
+    links.forEach(l => { l.o = l.hi = 0; });
+    const canvas = el('Canvas');
+    let opt = { ...NG_DEFAULTS };
+    try { opt = { ...opt, ...JSON.parse(localStorage.getItem(cfg.store) || '{}') }; } catch {}
+    NG = {
+      nodes, links, canvas, ctx:canvas.getContext('2d'), opt, live:[], liveLinks:[], filtered:[],
+      W:0, H:0, dpr:1, cam:{ x:0, y:0, k:1 }, mode:'fit', zoom:null, panV:null,
+      alpha:0, waves:[], focus:null, ring:[], hover:null, catHover:null, drag:null,
+      raf:0, last:0, acc:0, time:0, started:false, onScreen:true, colors:{}, glow:{},
+      mq: matchMedia('(prefers-reduced-motion: reduce)'),
+    };
+    ngReadColors();
+    ngBindEvents();
+  }
+
+  function ngReadColors(){
+    const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+    NG.colors = { bg:v('--canvas'), ink:v('--ink'), line:v('--ink-subtle'), primary:v('--primary'),
+      dark: document.documentElement.getAttribute('data-theme') === 'dark' };
+    NG_CATS.forEach(([c]) => {
+      NG.colors[c] = v('--cat-' + c);
+      const g = document.createElement('canvas'); g.width = g.height = 64;
+      const x = g.getContext('2d'), gr = x.createRadialGradient(32,32,4,32,32,32);
+      gr.addColorStop(0, NG.colors[c]); gr.addColorStop(1, NG.colors[c] + '00');
+      x.fillStyle = gr; x.fillRect(0,0,64,64);
+      NG.glow[c] = g;
+    });
+  }
+
+  function ngResize(){
+    const r = NG.canvas.getBoundingClientRect();
+    if(!r.width || !r.height) return false;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    if(r.width !== NG.W || r.height !== NG.H || dpr !== NG.dpr){
+      NG.W = r.width; NG.H = r.height; NG.dpr = dpr;
+      NG.canvas.width = Math.round(r.width * dpr); NG.canvas.height = Math.round(r.height * dpr);
     }
+    return true;
   }
-  const canvas = document.getElementById('networkCanvas');
-  let opt = { ...NG_DEFAULTS };
-  try { opt = { ...opt, ...JSON.parse(localStorage.getItem('netOpt') || '{}') }; } catch {}
-  NG = {
-    nodes, links, canvas, ctx:canvas.getContext('2d'), opt, live:[], liveLinks:[], filtered:[],
-    W:0, H:0, dpr:1, cam:{ x:0, y:0, k:1 }, mode:'fit', zoom:null, panV:null,
-    alpha:0, waves:[], focus:null, ring:[], hover:null, catHover:null, drag:null,
-    raf:0, last:0, acc:0, time:0, started:false, onScreen:true, colors:{}, glow:{},
-    mq: matchMedia('(prefers-reduced-motion: reduce)'),
-  };
-  ngReadColors();
-  ngBindEvents();
-  return NG;
-}
 
-function ngReadColors(){
-  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
-  NG.colors = { bg:v('--canvas'), ink:v('--ink'), line:v('--ink-subtle'), primary:v('--primary'),
-    dark: document.documentElement.getAttribute('data-theme') === 'dark' };
-  NG_CATS.forEach(([c]) => {
-    NG.colors[c] = v('--cat-' + c);
-    const g = document.createElement('canvas'); g.width = g.height = 64;
-    const x = g.getContext('2d'), gr = x.createRadialGradient(32,32,4,32,32,32);
-    gr.addColorStop(0, NG.colors[c]); gr.addColorStop(1, NG.colors[c] + '00');
-    x.fillStyle = gr; x.fillRect(0,0,64,64);
-    NG.glow[c] = g;
-  });
-}
+  /* 표시 대상 갱신 — 메인 render()·조절판·스토리 재생이 호출. 새로 나타난 노드를 돌려준다 */
+  function ngApply(filtered){
+    NG.filtered = filtered;
+    cfg.update(filtered, NG.nodes, NG.links);          // n.show, l.w(0이면 연결 없음) 갱신
+    NG.nodes.forEach(n => { n.nb.clear(); n.deg = 0; });
+    NG.liveLinks = NG.links.filter(l => l.w > 0 && l.a.show && l.b.show);
+    NG.liveLinks.forEach(l => { l.a.nb.set(l.b, l); l.b.nb.set(l.a, l); l.a.deg++; l.b.deg++; });
+    const born = [];
+    NG.nodes.forEach(n => {
+      const vis = n.show && !(NG.opt.hideOrphan && n.deg === 0);
+      if(vis && !n.vis){ n.pop = 0; n.popV = 0; n.wait = NG.started ? 0 : 6 + Math.hypot(n.x, n.y) * 0.05; born.push(n); }
+      n.vis = vis;
+      n.rT = cfg.radius(n);
+      if(!NG.started) n.r = n.rT;
+    });
+    NG.live = NG.nodes.filter(n => n.vis);
+    const on = new Set(NG.liveLinks);
+    NG.links.forEach(l => { l.on = on.has(l); });
 
-function ngResize(){
-  const r = NG.canvas.getBoundingClientRect();
-  if(!r.width || !r.height) return false;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  if(r.width !== NG.W || r.height !== NG.H || dpr !== NG.dpr){
-    NG.W = r.width; NG.H = r.height; NG.dpr = dpr;
-    NG.canvas.width = Math.round(r.width * dpr); NG.canvas.height = Math.round(r.height * dpr);
+    if(NG.focus && !NG.focus.vis) ngClear();
+    else if(NG.focus) ngFocus(NG.focus, true);
+    if(NG.hover && !NG.hover.vis) NG.hover = null;
+
+    el('Legend').innerHTML = NG_CATS.map(([k,v]) =>
+      `<span class="network-legend-item" data-cat="${k}"><span class="network-legend-swatch" style="background:var(--cat-${k})"></span>${v}</span>`
+    ).join('') + cfg.legend + `<span class="network-legend-item" style="margin-left:auto">${cfg.noun} ${NG.live.length} · 연결 ${NG.liveLinks.length}</span>`;
+    NG.canvas.setAttribute('aria-label',
+      `${cfg.title}. ${cfg.noun} ${NG.live.length}개, 연결 ${NG.liveLinks.length}개. 방향키로 이동, Enter로 선택, Esc로 해제, 더하기·빼기로 확대·축소, 0으로 화면 맞춤.`);
+    return born;
   }
-  return true;
-}
-
-/* 표시 대상 갱신 — 메인 render()와 조절판이 호출 */
-function renderNetwork(filtered){
-  ngInit();
-  ngResize();
-  NG.filtered = filtered;
-  const inFilter = new Set(filtered);
-  NG.nodes.forEach(n => { n.nb.clear(); n.deg = 0; });
-  NG.links.forEach(l => {
-    if(!inFilter.has(l.a.p) || !inFilter.has(l.b.p)) return;
-    l.a.nb.set(l.b, l); l.b.nb.set(l.a, l); l.a.deg++; l.b.deg++;
-  });
-  NG.nodes.forEach(n => {
-    const vis = inFilter.has(n.p) && !(NG.opt.hideOrphan && n.deg === 0);
-    if(vis && !n.vis){ n.pop = 0; n.popV = 0; n.wait = NG.started ? 0 : 6 + Math.hypot(n.x, n.y) * 0.05; }
-    n.vis = vis; n.on = true;
-    n.r = 5 + Math.sqrt(n.deg) * 2.1;
-  });
-  ngCollect();
-
-  if(NG.focus && !NG.focus.vis) ngClear();
-  else if(NG.focus) ngFocus(NG.focus, true);
-  if(NG.hover && !NG.hover.vis) NG.hover = null;
-
-  const legend = document.getElementById('networkLegend');
-  legend.innerHTML = NG_CATS.map(([k,v]) =>
-    `<span class="network-legend-item" data-cat="${k}"><span class="network-legend-swatch" style="background:var(--cat-${k})"></span>${v}</span>`
-  ).join('') + `<span class="network-legend-item"><span class="network-legend-ring"></span>진행중</span>`
-    + `<span class="network-legend-item" style="margin-left:auto">노드 ${NG.live.length} · 연결 ${NG.liveLinks.length}</span>`;
-  NG.canvas.setAttribute('aria-label',
-    `프로젝트 관계 그래프. 노드 ${NG.live.length}개, 연결 ${NG.liveLinks.length}개. 방향키로 이동, Enter로 선택, Esc로 해제, 더하기·빼기로 확대·축소, 0으로 화면 맞춤.`);
-
-  if(!NG.started && NG.live.length){
-    NG.started = true;
-    NG.alpha = 1;
-    for(let i=0; i<160; i++) ngStep();   // 첫 화면은 미리 펼쳐 둔 상태에서 피어나게
-    ngSnapCamera();
-  }
-  if(!NG.focus && NG.mode !== 'free') NG.mode = 'fit';
-  ngWake(0.8);
-}
-function ngCollect(){
-  NG.live = NG.nodes.filter(n => n.vis && n.on);
-  NG.liveLinks = NG.links.filter(l => l.a.vis && l.a.on && l.b.vis && l.b.on);
-}
-
-/* ── 물리 (고정 60Hz 스텝) ── */
-function ngStep(){
-  const ns = NG.live, o = NG.opt, s = NG.alpha, f0 = NG.focus, dragN = NG.drag && NG.drag.node;
-  const Q = 2700 * o.repel * s, REACH = 620 * 620;
-  for(let i=0; i<ns.length; i++){
-    const a = ns[i];
-    for(let j=i+1; j<ns.length; j++){
-      const b = ns[j];
-      let dx = b.x - a.x, dy = b.y - a.y;
-      if(!dx && !dy){ dx = 0.1 * (i + 1); dy = 0.1; }
-      const d2 = dx*dx + dy*dy;
-      if(d2 > REACH) continue;
-      const d = Math.sqrt(d2), min = (a.r + b.r) * o.size + 12;
-      let f = Q / Math.max(d2, 120);
-      if(d < min) f += (min - d) * 0.05;           // 겹침 방지
-      const ux = dx/d*f, uy = dy/d*f;
-      a.vx -= ux; a.vy -= uy; b.vx += ux; b.vy += uy;
+  function ngRender(filtered){
+    ngInit();
+    ngResize();
+    ngApply(filtered);
+    if(!NG.started && NG.live.length){
+      NG.started = true;
+      NG.alpha = 1;
+      for(let i=0; i<160; i++) ngStep();   // 첫 화면은 미리 펼쳐 둔 상태에서 피어나게
+      ngSnapCamera();
     }
+    if(!NG.focus && NG.mode !== 'free') NG.mode = 'fit';
+    ngWake(0.8);
   }
-  NG.liveLinks.forEach(l => {
-    const a = l.a, b = l.b, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) + 0.1;
-    let k = 0.085 * s / Math.sqrt(Math.min(a.deg, b.deg));
-    if(o.group && a.cat !== b.cat) k *= 0.15;
-    if(dragN && (a === dragN || b === dragN)) k = Math.max(k * 3, 0.03);   // 잡은 노드의 이웃은 바로 따라온다
-    const f = (d - (64 * o.link + a.r + b.r)) * k;
-    a.vx += dx/d*f; a.vy += dy/d*f; b.vx -= dx/d*f; b.vy -= dy/d*f;
-  });
 
-  // 중심 인력 — 가로로 넓은 화면에서는 가로 인력을 약하게 해 화면을 채운다
-  const aspect = NG.W ? Math.max(0.42, Math.min(1.6, NG.H / NG.W)) : 0.5;
-  ns.forEach(n => {
-    let tx = 0, ty = 0, g = 0.0075 * o.center * s;
-    if(o.group){
-      const t = NG_CATS.findIndex(c => c[0] === n.cat) / NG_CATS.length * Math.PI * 2 - Math.PI / 2;
-      tx = Math.cos(t) * 300 / Math.sqrt(aspect); ty = Math.sin(t) * 230; g = 0.04 * o.center * s;
+  /* ── 물리 (고정 60Hz 스텝) ── */
+  function ngStep(){
+    const ns = NG.live, o = NG.opt, s = NG.alpha, f0 = NG.focus, dragN = NG.drag && NG.drag.node;
+    const Q = 2700 * o.repel * s, REACH = 620 * 620;
+    for(let i=0; i<ns.length; i++){
+      const a = ns[i];
+      for(let j=i+1; j<ns.length; j++){
+        const b = ns[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        if(!dx && !dy){ dx = 0.1 * (i + 1); dy = 0.1; }
+        const d2 = dx*dx + dy*dy;
+        if(d2 > REACH) continue;
+        const d = Math.sqrt(d2), min = (a.r + b.r) * o.size + 12;
+        let f = Q / Math.max(d2, 120);
+        if(d < min) f += (min - d) * 0.05;           // 겹침 방지
+        const ux = dx/d*f, uy = dy/d*f;
+        a.vx -= ux; a.vy -= uy; b.vx += ux; b.vy += uy;
+      }
     }
-    n.vx += (tx - n.x) * g * (o.group ? 1 : aspect); n.vy += (ty - n.y) * g;
-  });
+    NG.liveLinks.forEach(l => {
+      const a = l.a, b = l.b, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) + 0.1;
+      let k = 0.085 * s / Math.sqrt(Math.min(a.deg, b.deg));
+      if(o.group && a.cat !== b.cat) k *= 0.15;
+      if(dragN && (a === dragN || b === dragN)) k = Math.max(k * 3, 0.03);   // 잡은 노드의 이웃은 바로 따라온다
+      const f = (d - (64 * o.link + a.r + b.r)) * k;
+      a.vx += dx/d*f; a.vy += dy/d*f; b.vx -= dx/d*f; b.vy -= dy/d*f;
+    });
 
-  // 선택 — 이웃은 궤도에 모이고 나머지는 밖으로 비켜난다
-  if(f0){
-    const outer = NG.ringR + 70;
+    // 중심 인력 — 가로로 넓은 화면에서는 가로 인력을 약하게 해 화면을 채운다
+    const aspect = NG.W ? Math.max(0.42, Math.min(1.6, NG.H / NG.W)) : 0.5;
     ns.forEach(n => {
-      if(n === f0) return;
-      const slot = NG.ring.find(q => q.n === n);
-      if(slot){
-        n.vx += (f0.x + Math.cos(slot.t) * slot.r - n.x) * 0.02;
-        n.vy += (f0.y + Math.sin(slot.t) * slot.r - n.y) * 0.02;
-      } else {
-        const dx = n.x - f0.x, dy = n.y - f0.y, d = Math.hypot(dx, dy) + 0.1;
-        if(d < outer){ n.vx += dx/d * (outer - d) * 0.02; n.vy += dy/d * (outer - d) * 0.02; }
+      let tx = 0, ty = 0, g = 0.0075 * o.center * s;
+      if(o.group){
+        const t = NG_CATS.findIndex(c => c[0] === n.cat) / NG_CATS.length * Math.PI * 2 - Math.PI / 2;
+        tx = Math.cos(t) * 300 / Math.sqrt(aspect); ty = Math.sin(t) * 230; g = 0.04 * o.center * s;
+      }
+      n.vx += (tx - n.x) * g * (o.group ? 1 : aspect); n.vy += (ty - n.y) * g;
+    });
+
+    // 선택 — 이웃은 궤도에 모이고 나머지는 밖으로 비켜난다
+    if(f0){
+      const outer = NG.ringR + 70;
+      ns.forEach(n => {
+        if(n === f0) return;
+        const slot = NG.ring.find(q => q.n === n);
+        if(slot){
+          n.vx += (f0.x + Math.cos(slot.t) * slot.r - n.x) * 0.02;
+          n.vy += (f0.y + Math.sin(slot.t) * slot.r - n.y) * 0.02;
+        } else {
+          const dx = n.x - f0.x, dy = n.y - f0.y, d = Math.hypot(dx, dy) + 0.1;
+          if(d < outer){ n.vx += dx/d * (outer - d) * 0.02; n.vy += dy/d * (outer - d) * 0.02; }
+        }
+      });
+    }
+
+    // 충격파 — 파면이 지나가는 순간 노드를 밀고 통통 튀게 한다
+    NG.waves.forEach(w => {
+      w.r += 13;
+      ns.forEach(n => {
+        if(w.hit.has(n)) return;
+        const dx = n.x - w.x, dy = n.y - w.y, d = Math.hypot(dx, dy) + 0.1;
+        if(d > w.r) return;
+        w.hit.add(n);
+        const p = w.power * Math.max(0, 1 - d / w.max);
+        n.vx += dx/d * p * 7; n.vy += dy/d * p * 7; n.popV += p * 0.16;
+      });
+    });
+    NG.waves = NG.waves.filter(w => w.r < w.max);
+
+    const cap = 38;
+    ns.forEach(n => {
+      if(n === dragN){ n.x = NG.drag.wx; n.y = NG.drag.wy; n.vx = n.vy = 0; return; }
+      if(n === f0){ n.vx = n.vy = 0; return; }
+      n.vx = Math.max(-cap, Math.min(cap, n.vx * 0.86)); n.vy = Math.max(-cap, Math.min(cap, n.vy * 0.86));
+      n.x += n.vx; n.y += n.vy;
+    });
+    NG.alpha = dragN ? Math.max(s, 0.55) : s * 0.981;
+  }
+  const ngAwake = () => NG.alpha > 0.004 || NG.waves.length > 0 || (NG.drag && NG.drag.node);
+
+  /* ── 카메라 ── */
+  function ngInsets(){   // 조절판·정보창·범례가 가리는 영역
+    const info = el('Info'), open = info.classList.contains('visible');
+    const sheet = NG.W < 640;
+    const panel = !sheet && !el('Panel').hidden;
+    return { l: panel ? 268 : 0, r: open && !sheet ? info.offsetWidth + 24 : 0,
+      b: el('Legend').offsetHeight + 8 + (open && sheet ? info.offsetHeight + 24 : 0), t: NG.opt.group ? 44 : 8 };
+  }
+  function ngCameraTarget(){
+    const q = ngInsets(), w = NG.W - q.l - q.r, h = NG.H - q.b - q.t;
+    let x, y, k;
+    if(NG.mode === 'focus' && NG.focus){
+      x = NG.focus.x; y = NG.focus.y;
+      k = Math.max(0.45, Math.min(1.9, Math.min(w, h) / 2 / (NG.ringR + 46)));
+    } else {
+      if(!NG.live.length) return null;
+      let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
+      NG.live.forEach(n => {
+        x0 = Math.min(x0, n.x - n.r); x1 = Math.max(x1, n.x + n.r);
+        y0 = Math.min(y0, n.y - n.r); y1 = Math.max(y1, n.y + n.r);
+      });
+      x = (x0 + x1) / 2; y = (y0 + y1) / 2;
+      k = Math.max(0.15, Math.min(1.7, (w - 110) / (x1 - x0), (h - 56) / (y1 - y0)));
+    }
+    return { x: x + (q.r - q.l) / 2 / k, y: y + (q.b - q.t) / 2 / k, k };
+  }
+  function ngSnapCamera(){ const t = ngCameraTarget(); if(t) NG.cam = t; }
+  function ngMoveCamera(dt, snap){
+    const c = NG.cam;
+    if(NG.mode === 'free'){
+      if(NG.zoom){                                     // 커서 지점을 고정한 채 부드럽게 확대
+        const z = NG.zoom, e = snap ? 1 : 1 - Math.exp(-dt * 14);
+        c.k *= Math.pow(z.k / c.k, e);
+        c.x = z.wx - (z.sx - NG.W/2) / c.k; c.y = z.wy - (z.sy - NG.H/2) / c.k;
+        if(Math.abs(z.k / c.k - 1) < 0.001) NG.zoom = null;
+      } else if(NG.panV){                              // 화면을 던지면 관성으로 미끄러진다
+        c.x -= NG.panV.x * dt / c.k; c.y -= NG.panV.y * dt / c.k;
+        const f = Math.exp(-dt * 5); NG.panV.x *= f; NG.panV.y *= f;
+        if(snap || Math.hypot(NG.panV.x, NG.panV.y) < 5) NG.panV = null;
+      }
+      return;
+    }
+    if(NG.drag && NG.drag.node) return;                // 끄는 동안 화면이 따라 움직이지 않게
+    const t = ngCameraTarget();
+    if(!t) return;
+    const e = snap ? 1 : 1 - Math.exp(-dt * 4.2);
+    c.x += (t.x - c.x) * e; c.y += (t.y - c.y) * e; c.k *= Math.pow(t.k / c.k, e);
+  }
+  const ngToWorld = (sx, sy) => ({ x: (sx - NG.W/2) / NG.cam.k + NG.cam.x, y: (sy - NG.H/2) / NG.cam.k + NG.cam.y });
+  function ngZoomAt(sx, sy, f){
+    const base = NG.zoom ? NG.zoom.k : NG.cam.k, w = ngToWorld(sx, sy);
+    NG.mode = 'free'; NG.panV = null;
+    NG.zoom = { sx, sy, wx:w.x, wy:w.y, k: Math.max(0.15, Math.min(5, base * f)) };
+    ngWake(0);
+  }
+  function ngFit(){ NG.mode = NG.focus ? 'focus' : 'fit'; NG.zoom = NG.panV = null; ngWake(0); }
+
+  /* ── 프레임 루프 — 화면에 보일 때만 돈다 ── */
+  function ngWake(a){
+    if(!NG) return;
+    NG.alpha = Math.max(NG.alpha, a);
+    if(NG.mq.matches && a > 0 && !NG.drag) for(let i=0; i<260 && ngAwake(); i++) ngStep();   // 모션 최소화 — 결과만 바로 표시
+    if(!NG.raf){ NG.last = 0; NG.raf = requestAnimationFrame(ngFrame); }
+  }
+  function ngFrame(now){
+    NG.raf = 0;
+    if(currentView !== cfg.view || document.hidden || !NG.onScreen || !ngResize()) return;
+    const snap = NG.mq.matches, dt = NG.last ? Math.min((now - NG.last) / 1000, 0.05) : 1/60;
+    NG.last = now; NG.time += dt;
+    if(snap){
+      if(NG.drag && NG.drag.node){ NG.drag.node.x = NG.drag.wx; NG.drag.node.y = NG.drag.wy; }
+    } else {
+      NG.acc += dt;
+      for(let i=0; i<3 && NG.acc >= 1/61; i++){
+        NG.acc = Math.max(0, NG.acc - 1/60);
+        if(ngAwake()) ngStep();
+        ngAnimate();
+      }
+      if(NG.acc > 0.05) NG.acc = 0;
+    }
+    if(snap) ngAnimate(true);
+    ngMoveCamera(dt, snap);
+    ngDraw(snap);
+    if(!snap) NG.raf = requestAnimationFrame(ngFrame);
+  }
+
+  // 크기·투명도 등 눈에 보이는 값의 보간
+  function ngAnimate(snap){
+    const act = NG.focus || NG.hover;
+    NG.nodes.forEach(n => {
+      const shown = n.vis;
+      n.r += (n.rT - n.r) * (snap ? 1 : 0.12);
+      if(n.wait > 0 && !snap){ n.wait--; return; }
+      const goal = !shown ? 0 : n === NG.focus ? 1.35 : n === NG.hover ? 1.28 : 1;
+      if(snap){ n.pop = goal; n.popV = 0; }
+      else if(!shown) n.pop *= 0.82;
+      else { n.popV = (n.popV + (goal - n.pop) * 0.13) * 0.76; n.pop = Math.max(0, n.pop + n.popV); }
+      const lit = act ? (n === act || act.nb.has(n) || n === NG.hover) : NG.catHover ? n.cat === NG.catHover : true;
+      n.em += ((lit ? 1 : 0.13) - n.em) * (snap ? 1 : 0.14);
+    });
+    NG.links.forEach(l => {
+      const shown = l.on;
+      const hi = act && (l.a === act || l.b === act);
+      const o = !shown ? 0 : hi ? 1 : act || NG.catHover ? 0.18 : 1, e = snap ? 1 : 0.13;
+      l.o += (o - l.o) * e; l.hi += ((hi && shown ? 1 : 0) - l.hi) * e;
+    });
+  }
+
+  /* ── 그리기 ── */
+  function ngDraw(snap){
+    const { ctx, W, H, dpr, cam, colors:C, time:t } = NG, k = cam.k, size = NG.opt.size;
+    const sx = x => (x - cam.x) * k + W/2, sy = y => (y - cam.y) * k + H/2;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if(!NG.live.length && !replayActive){
+      ctx.fillStyle = C.line; ctx.font = '14px "IBM Plex Sans",sans-serif';
+      ctx.fillText(cfg.empty, W/2, H/2);
+    }
+
+    // 아주 약한 부유 — 물리와 별개로 그리는 위치에만 더한다
+    NG.nodes.forEach(n => {
+      const still = snap || (NG.drag && NG.drag.node === n), m = 2.4;
+      n.dx = sx(n.x + (still ? 0 : Math.sin(t*0.7 + n.ph) * m));
+      n.dy = sy(n.y + (still ? 0 : Math.cos(t*0.55 + n.ph*1.3) * m));
+      n.dr = Math.max(1.6, n.r * size * Math.pow(k, 0.85)) * n.pop;
+    });
+
+    if(NG.opt.group && !NG.focus){                     // 무리 이름
+      ctx.font = `600 ${Math.max(13, 24*k)}px "IBM Plex Sans",sans-serif`;
+      NG_CATS.forEach(([c, label]) => {
+        const m = NG.live.filter(n => n.cat === c);
+        if(!m.length) return;
+        ctx.globalAlpha = 0.2; ctx.fillStyle = C[c];
+        ctx.fillText(label, m.reduce((s,n) => s + n.dx, 0) / m.length, Math.min(...m.map(n => n.dy)) - 40);
+      });
+    }
+
+    NG.waves.forEach(w => {                            // 물결
+      ctx.globalAlpha = 0.5 * w.power * (1 - w.r / w.max); ctx.strokeStyle = w.color; ctx.lineWidth = 2;
+      [0, 38].forEach(gap => {
+        if(w.r <= gap) return;
+        ctx.beginPath(); ctx.arc(sx(w.x), sy(w.y), (w.r - gap) * k, 0, 7); ctx.stroke();
+      });
+    });
+
+    NG.links.forEach(l => {                            // 연결선
+      const a = l.a, b = l.b, o = l.o * Math.min(1, a.pop, b.pop);
+      if(o < 0.01) return;
+      ctx.globalAlpha = o * Math.min(0.2 + l.w * 0.07, 0.55) * (1 - l.hi) + l.hi * 0.8 * o;
+      if(l.hi > 0.05){
+        const g = ctx.createLinearGradient(a.dx, a.dy, b.dx, b.dy);
+        g.addColorStop(0, C[a.cat]); g.addColorStop(1, C[b.cat]); ctx.strokeStyle = g;
+      } else ctx.strokeStyle = C.line;
+      ctx.lineWidth = Math.min(0.7 + l.w * 0.25, 1.8) * Math.max(0.7, Math.min(k, 1.5)) + l.hi * 0.8;
+      ctx.beginPath(); ctx.moveTo(a.dx, a.dy); ctx.lineTo(b.dx, b.dy); ctx.stroke();
+    });
+
+    const act = NG.focus || NG.hover;
+    if(act && !snap) act.nb.forEach((l, n) => {        // 연결선을 흐르는 빛 입자
+      if(!n.vis || l.hi < 0.1) return;
+      for(let q=0; q<2; q++){
+        const u = (t * 0.45 + q / 2 + n.ph * 0.31) % 1, x = act.dx + (n.dx - act.dx) * u, y = act.dy + (n.dy - act.dy) * u;
+        const fade = Math.sin(u * Math.PI) * l.hi;
+        ctx.globalAlpha = fade * 0.6; ctx.drawImage(NG.glow[n.cat], x - 8, y - 8, 16, 16);
+        ctx.globalAlpha = fade; ctx.fillStyle = C.dark ? '#ffffff' : C[n.cat];
+        ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 7); ctx.fill();
       }
     });
-  }
 
-  // 충격파 — 파면이 지나가는 순간 노드를 밀고 통통 튀게 한다
-  NG.waves.forEach(w => {
-    w.r += 13;
-    ns.forEach(n => {
-      if(w.hit.has(n)) return;
-      const dx = n.x - w.x, dy = n.y - w.y, d = Math.hypot(dx, dy) + 0.1;
-      if(d > w.r) return;
-      w.hit.add(n);
-      const p = w.power * Math.max(0, 1 - d / w.max);
-      n.vx += dx/d * p * 7; n.vy += dy/d * p * 7; n.popV += p * 0.16;
+    NG.nodes.forEach(n => {                            // 노드
+      if(n.pop < 0.02) return;
+      const lit = n === act || n === NG.hover, halo = lit ? 0.6 : C.dark ? 0.24 : 0.1;
+      const R = n.dr * (lit ? 3.1 + Math.sin(t * 3) * (snap ? 0 : 0.25) : 2.4);
+      ctx.globalAlpha = halo * n.em; ctx.drawImage(NG.glow[n.cat], n.dx - R, n.dy - R, R*2, R*2);
+      ctx.globalAlpha = n.em * Math.min(1, n.pop * 1.5);
+      ctx.fillStyle = C.bg; ctx.beginPath(); ctx.arc(n.dx, n.dy, n.dr + 1.2, 0, 7); ctx.fill();
+      ctx.fillStyle = C[n.cat]; ctx.beginPath(); ctx.arc(n.dx, n.dy, n.dr, 0, 7); ctx.fill();
+      if(n.ringed || lit){
+        ctx.strokeStyle = lit ? C.ink : C[n.cat]; ctx.lineWidth = lit ? 1.8 : 1.1;
+        ctx.beginPath(); ctx.arc(n.dx, n.dy, n.dr + 3.2, 0, 7); ctx.stroke();
+      }
     });
-  });
-  NG.waves = NG.waves.filter(w => w.r < w.max);
 
-  const cap = 38;
-  ns.forEach(n => {
-    if(n === dragN){ n.x = NG.drag.wx; n.y = NG.drag.wy; n.vx = n.vy = 0; return; }
-    if(n === f0){ n.vx = n.vy = 0; return; }
-    n.vx = Math.max(-cap, Math.min(cap, n.vx * 0.86)); n.vy = Math.max(-cap, Math.min(cap, n.vy * 0.86));
-    n.x += n.vx; n.y += n.vy;
-  });
-  NG.alpha = dragN ? Math.max(s, 0.55) : s * 0.981;
-}
-const ngAwake = () => NG.alpha > 0.004 || NG.waves.length > 0 || (NG.drag && NG.drag.node);
+    ngDrawLabels(snap, act);
+    ctx.globalAlpha = 1;
+  }
 
-/* ── 카메라 ── */
-function ngInsets(){   // 조절판·정보창·범례가 가리는 영역
-  const info = document.getElementById('networkInfo'), open = info.classList.contains('visible');
-  const sheet = NG.W < 640;
-  const panel = !sheet && !document.getElementById('networkPanel').hidden;
-  return { l: panel ? 268 : 0, r: open && !sheet ? info.offsetWidth + 24 : 0,
-    b: document.getElementById('networkLegend').offsetHeight + 8 + (open && sheet ? info.offsetHeight + 24 : 0), t: NG.opt.group ? 44 : 8 };
-}
-function ngCameraTarget(){
-  const q = ngInsets(), w = NG.W - q.l - q.r, h = NG.H - q.b - q.t;
-  let x, y, k;
-  if(NG.mode === 'focus' && NG.focus){
-    x = NG.focus.x; y = NG.focus.y;
-    k = Math.max(0.45, Math.min(1.9, Math.min(w, h) / 2 / (NG.ringR + 46)));
-  } else {
-    if(!NG.live.length) return null;
-    let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
-    NG.live.forEach(n => {
-      x0 = Math.min(x0, n.x - n.r); x1 = Math.max(x1, n.x + n.r);
-      y0 = Math.min(y0, n.y - n.r); y1 = Math.max(y1, n.y + n.r);
+  // 중요한 이름부터 자리를 차지하고, 겹치는 이름은 숨긴다. 확대하면 빈자리가 늘어 더 나타난다.
+  function ngDrawLabels(snap, act){
+    const { ctx, W, H, colors:C, cam } = NG, fs = Math.max(11, Math.min(14, 11.5 * Math.pow(cam.k, 0.4)));
+    const placed = [], hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+    const font = bold => `${bold ? 600 : 400} ${fs}px "IBM Plex Sans","Malgun Gothic",sans-serif`;
+    const rank = n => (n === NG.hover ? 4e3 : 0) + (n === NG.focus ? 3e3 : 0) + (act && act.nb.has(n) ? 1e3 : 0) + (n.lab > 0.5 ? 1.5 : 0) + n.deg;
+    const show = new Set();
+    [...NG.live].sort((a, b) => rank(b) - rank(a)).forEach(n => {
+      const main = n === act || n === NG.hover;
+      const lit = act ? main || act.nb.has(n) : !NG.catHover || n.cat === NG.catHover;
+      if(!lit || n.pop < 0.4 || n.dx < -80 || n.dx > W + 80 || n.dy < -20 || n.dy > H + 20) return;
+      const text = main || cam.k > 1.5 ? n.name : n.short;
+      ctx.font = font(main);
+      const hw = ctx.measureText(text).width / 2 + 3, gap = n.dr + 6 + fs / 2;
+      const box = side => ({ x0:n.dx - hw, x1:n.dx + hw, y0:n.dy + side*gap - fs*0.62, y1:n.dy + side*gap + fs*0.62 });
+      const free = b => !placed.some(q => hit(b, q)) && !NG.live.some(m => m !== n && m.em > 0.5 &&
+        m.dx + m.dr > b.x0 && m.dx - m.dr < b.x1 && m.dy + m.dr > b.y0 && m.dy - m.dr < b.y1);
+      let b = box(n.side), ok = main || free(b);
+      if(!ok && n.lab < 0.08){ const alt = box(-n.side); if(free(alt)){ n.side = -n.side; b = alt; ok = true; } }
+      if(!ok) return;
+      placed.push(b); show.add(n); n.text = text; n.ly = n.side * gap; n.bold = main;
     });
-    x = (x0 + x1) / 2; y = (y0 + y1) / 2;
-    k = Math.max(0.15, Math.min(1.7, (w - 110) / (x1 - x0), (h - 56) / (y1 - y0)));
-  }
-  return { x: x + (q.r - q.l) / 2 / k, y: y + (q.b - q.t) / 2 / k, k };
-}
-function ngSnapCamera(){ const t = ngCameraTarget(); if(t) NG.cam = t; }
-function ngMoveCamera(dt, snap){
-  const c = NG.cam;
-  if(NG.mode === 'free'){
-    if(NG.zoom){                                     // 커서 지점을 고정한 채 부드럽게 확대
-      const z = NG.zoom, e = snap ? 1 : 1 - Math.exp(-dt * 14);
-      c.k *= Math.pow(z.k / c.k, e);
-      c.x = z.wx - (z.sx - NG.W/2) / c.k; c.y = z.wy - (z.sy - NG.H/2) / c.k;
-      if(Math.abs(z.k / c.k - 1) < 0.001) NG.zoom = null;
-    } else if(NG.panV){                              // 화면을 던지면 관성으로 미끄러진다
-      c.x -= NG.panV.x * dt / c.k; c.y -= NG.panV.y * dt / c.k;
-      const f = Math.exp(-dt * 5); NG.panV.x *= f; NG.panV.y *= f;
-      if(snap || Math.hypot(NG.panV.x, NG.panV.y) < 5) NG.panV = null;
-    }
-    return;
-  }
-  if(NG.drag && NG.drag.node) return;                // 끄는 동안 화면이 따라 움직이지 않게
-  const t = ngCameraTarget();
-  if(!t) return;
-  const e = snap ? 1 : 1 - Math.exp(-dt * 4.2);
-  c.x += (t.x - c.x) * e; c.y += (t.y - c.y) * e; c.k *= Math.pow(t.k / c.k, e);
-}
-const ngToWorld = (sx, sy) => ({ x: (sx - NG.W/2) / NG.cam.k + NG.cam.x, y: (sy - NG.H/2) / NG.cam.k + NG.cam.y });
-function ngZoomAt(sx, sy, f){
-  const base = NG.zoom ? NG.zoom.k : NG.cam.k, w = ngToWorld(sx, sy);
-  NG.mode = 'free'; NG.panV = null;
-  NG.zoom = { sx, sy, wx:w.x, wy:w.y, k: Math.max(0.15, Math.min(5, base * f)) };
-  ngWake(0);
-}
-function ngFit(){ NG.mode = NG.focus ? 'focus' : 'fit'; NG.zoom = NG.panV = null; ngWake(0); }
-
-/* ── 프레임 루프 — 화면에 보일 때만 돈다 ── */
-function ngWake(a){
-  if(!NG) return;
-  NG.alpha = Math.max(NG.alpha, a);
-  if(NG.mq.matches && a > 0 && !NG.drag) for(let i=0; i<260 && ngAwake(); i++) ngStep();   // 모션 최소화 — 결과만 바로 표시
-  if(!NG.raf){ NG.last = 0; NG.raf = requestAnimationFrame(ngFrame); }
-}
-function ngFrame(now){
-  NG.raf = 0;
-  if(currentView !== 'network' || document.hidden || !NG.onScreen || !ngResize()) return;
-  const snap = NG.mq.matches, dt = NG.last ? Math.min((now - NG.last) / 1000, 0.05) : 1/60;
-  NG.last = now; NG.time += dt;
-  if(snap){
-    if(NG.drag && NG.drag.node){ NG.drag.node.x = NG.drag.wx; NG.drag.node.y = NG.drag.wy; }
-  } else {
-    NG.acc += dt;
-    for(let i=0; i<3 && NG.acc >= 1/61; i++){
-      NG.acc = Math.max(0, NG.acc - 1/60);
-      if(ngAwake()) ngStep();
-      ngAnimate();
-    }
-    if(NG.acc > 0.05) NG.acc = 0;
-  }
-  if(snap) ngAnimate(true);
-  ngMoveCamera(dt, snap);
-  ngDraw(snap);
-  if(!snap) NG.raf = requestAnimationFrame(ngFrame);
-}
-
-// 크기·투명도 등 눈에 보이는 값의 보간
-function ngAnimate(snap){
-  const act = NG.focus || NG.hover;
-  NG.nodes.forEach(n => {
-    const shown = n.vis && n.on;
-    if(n.wait > 0 && !snap){ n.wait--; return; }
-    const goal = !shown ? 0 : n === NG.focus ? 1.35 : n === NG.hover ? 1.28 : 1;
-    if(snap){ n.pop = goal; n.popV = 0; }
-    else if(!shown) n.pop *= 0.82;
-    else { n.popV = (n.popV + (goal - n.pop) * 0.13) * 0.76; n.pop = Math.max(0, n.pop + n.popV); }
-    const lit = act ? (n === act || act.nb.has(n) || n === NG.hover) : NG.catHover ? n.cat === NG.catHover : true;
-    n.em += ((lit ? 1 : 0.13) - n.em) * (snap ? 1 : 0.14);
-  });
-  NG.links.forEach(l => {
-    const shown = l.a.vis && l.a.on && l.b.vis && l.b.on;
-    const hi = act && (l.a === act || l.b === act);
-    const o = !shown ? 0 : hi ? 1 : act || NG.catHover ? 0.18 : 1, e = snap ? 1 : 0.13;
-    l.o += (o - l.o) * e; l.hi += ((hi && shown ? 1 : 0) - l.hi) * e;
-  });
-}
-
-/* ── 그리기 ── */
-function ngDraw(snap){
-  const { ctx, W, H, dpr, cam, colors:C, time:t } = NG, k = cam.k, size = NG.opt.size;
-  const sx = x => (x - cam.x) * k + W/2, sy = y => (y - cam.y) * k + H/2;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if(!NG.live.length && !replayActive){
-    ctx.fillStyle = C.line; ctx.font = '14px "IBM Plex Sans",sans-serif';
-    ctx.fillText('표시할 프로젝트가 없습니다.', W/2, H/2);
-  }
-
-  // 아주 약한 부유 — 물리와 별개로 그리는 위치에만 더한다
-  NG.nodes.forEach(n => {
-    const still = snap || (NG.drag && NG.drag.node === n), m = 2.4;
-    n.dx = sx(n.x + (still ? 0 : Math.sin(t*0.7 + n.ph) * m));
-    n.dy = sy(n.y + (still ? 0 : Math.cos(t*0.55 + n.ph*1.3) * m));
-    n.dr = Math.max(1.6, n.r * size * Math.pow(k, 0.85)) * n.pop;
-  });
-
-  if(NG.opt.group && !NG.focus){                     // 무리 이름
-    ctx.font = `600 ${Math.max(13, 24*k)}px "IBM Plex Sans",sans-serif`;
-    NG_CATS.forEach(([c, label]) => {
-      const m = NG.live.filter(n => n.cat === c);
-      if(!m.length) return;
-      ctx.globalAlpha = 0.2; ctx.fillStyle = C[c];
-      ctx.fillText(label, m.reduce((s,n) => s + n.dx, 0) / m.length, Math.min(...m.map(n => n.dy)) - 40);
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = C.bg; ctx.fillStyle = C.ink;
+    NG.nodes.forEach(n => {
+      n.lab += ((show.has(n) ? 1 : 0) - n.lab) * (snap ? 1 : 0.16);
+      if(n.lab < 0.03 || !n.text) return;
+      const main = n === act || n === NG.hover;
+      ctx.font = font(n.bold); ctx.globalAlpha = n.lab * (main ? 1 : 0.85);
+      ctx.strokeText(n.text, n.dx, n.dy + n.ly); ctx.fillText(n.text, n.dx, n.dy + n.ly);
     });
   }
 
-  NG.waves.forEach(w => {                            // 물결
-    ctx.globalAlpha = 0.5 * w.power * (1 - w.r / w.max); ctx.strokeStyle = w.color; ctx.lineWidth = 2;
-    [0, 38].forEach(gap => {
-      if(w.r <= gap) return;
-      ctx.beginPath(); ctx.arc(sx(w.x), sy(w.y), (w.r - gap) * k, 0, 7); ctx.stroke();
+  /* ── 선택 ── */
+  function ngPulse(n, power, max){
+    if(NG.mq.matches) return;
+    NG.waves.push({ x:n.x, y:n.y, r:0, max, power, color:NG.colors[n.cat], hit:new Set([n]) });
+  }
+  function ngFocus(n, quiet){
+    NG.focus = n;
+    // 이웃을 현재 각도 순서대로 궤도에 고르게 배정 (많으면 안팎 두 겹)
+    const nbs = [...n.nb.keys()].filter(m => m.vis).sort((a, b) => Math.atan2(a.y-n.y, a.x-n.x) - Math.atan2(b.y-n.y, b.x-n.x));
+    const c = nbs.length, r = Math.max(112, c * 15), two = c > 7;
+    const t0 = c ? Math.atan2(nbs[0].y - n.y, nbs[0].x - n.x) : 0;
+    NG.ring = nbs.map((m, i) => ({ n:m, t:t0 + i / c * Math.PI * 2, r: two && i % 2 ? r * 1.42 : r }));
+    NG.ringR = two ? r * 1.42 : r;
+    ngShowInfo(n);
+    if(quiet) return;
+    NG.mode = 'focus'; NG.zoom = NG.panV = null;
+    n.popV += 0.22;
+    ngPulse(n, 1, 620);
+    ngWake(0.7);
+  }
+  function ngClear(){
+    el('Info').classList.remove('visible');
+    if(!NG.focus) return;
+    NG.focus = null; NG.ring = []; NG.hover = null;
+    if(NG.mode === 'focus') NG.mode = 'fit';
+    ngWake(0.6);
+  }
+  function ngShowInfo(n){
+    const info = el('Info'), nbs = [...n.nb].filter(([m]) => m.vis).sort((a, b) => b[1].w - a[1].w);
+    info.innerHTML = `<button type="button" class="network-info-close" aria-label="닫기">×</button>
+      ${cfg.info(n)}
+      <div class="network-info-meta network-info-head">${cfg.nbTitle} <strong>${nbs.length}개</strong></div>
+      ${nbs.map(([m, l]) => `<button type="button" class="network-nb" data-nid="${m.i}"><i style="background:var(--cat-${m.cat})"></i><span>${esc(m.name)}<small>${esc(cfg.nbNote(n, m, l))}</small></span></button>`).join('')}
+      ${cfg.infoAfter ? cfg.infoAfter(n, NG.filtered) : ''}`;
+    info.scrollTop = 0;
+    info.classList.add('visible');
+    el('Live').textContent = `${n.name} 선택됨. ${cfg.nbTitle} ${nbs.length}개.`;
+  }
+
+  /* ── 스토리 재생 연동 ── */
+  function ngReplayStart(){
+    ngClear();
+    ngApply([]);
+    NG.nodes.forEach(n => { n.pop = n.popV = n.wait = n.lab = 0; });
+    NG.waves = []; NG.mode = 'fit';
+  }
+  function ngReplayStep(subset){
+    const born = ngApply(subset);
+    born.forEach(n => {
+      const kin = [...n.nb.keys()].filter(m => m.vis && !born.includes(m));   // 이미 나온 이웃 곁에서 태어난다
+      const base = kin.length ? { x:kin.reduce((s,m) => s+m.x, 0)/kin.length, y:kin.reduce((s,m) => s+m.y, 0)/kin.length } : { x:n.x*0.5, y:n.y*0.5 };
+      n.x = base.x + Math.cos(n.ph) * 34; n.y = base.y + Math.sin(n.ph) * 34; n.vx = n.vy = 0;
+      ngPulse(n, 0.35, 240);
     });
-  });
+    ngWake(born.length ? 0.55 : 0.2);
+  }
 
-  NG.links.forEach(l => {                            // 연결선
-    const a = l.a, b = l.b, o = l.o * Math.min(1, a.pop, b.pop);
-    if(o < 0.01) return;
-    ctx.globalAlpha = o * Math.min(0.2 + l.w * 0.07, 0.55) * (1 - l.hi) + l.hi * 0.8 * o;
-    if(l.hi > 0.05){
-      const g = ctx.createLinearGradient(a.dx, a.dy, b.dx, b.dy);
-      g.addColorStop(0, C[a.cat]); g.addColorStop(1, C[b.cat]); ctx.strokeStyle = g;
-    } else ctx.strokeStyle = C.line;
-    ctx.lineWidth = Math.min(0.7 + l.w * 0.25, 1.8) * Math.max(0.7, Math.min(k, 1.5)) + l.hi * 0.8;
-    ctx.beginPath(); ctx.moveTo(a.dx, a.dy); ctx.lineTo(b.dx, b.dy); ctx.stroke();
-  });
+  /* ── 입력 (1회 등록) ── */
+  function ngBindEvents(){
+    const cv = NG.canvas, view = el('View'), ptrs = new Map();
+    let pinch = null;
+    const at = e => { const r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
+    const pick = (p, touch) => {
+      let best = null, bd = 1e9;
+      NG.live.forEach(n => {
+        const d = Math.hypot(n.dx - p.x, n.dy - p.y) - n.dr;
+        if(d < (touch ? 14 : 6) && d < bd){ best = n; bd = d; }
+      });
+      return best;
+    };
+    const setHover = n => {
+      if(NG.hover === n) return;
+      NG.hover = n;
+      cv.style.cursor = n ? 'pointer' : '';
+      ngWake(0);
+    };
 
-  const act = NG.focus || NG.hover;
-  if(act && !snap) act.nb.forEach((l, n) => {        // 연결선을 흐르는 빛 입자
-    if(!n.vis || !n.on || l.hi < 0.1) return;
-    for(let q=0; q<2; q++){
-      const u = (t * 0.45 + q / 2 + n.ph * 0.31) % 1, x = act.dx + (n.dx - act.dx) * u, y = act.dy + (n.dy - act.dy) * u;
-      const fade = Math.sin(u * Math.PI) * l.hi;
-      ctx.globalAlpha = fade * 0.6; ctx.drawImage(NG.glow[n.cat], x - 8, y - 8, 16, 16);
-      ctx.globalAlpha = fade; ctx.fillStyle = C.dark ? '#ffffff' : C[n.cat];
-      ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 7); ctx.fill();
-    }
-  });
+    cv.addEventListener('pointerdown', e => {
+      if(e.button) return;
+      const p = at(e);
+      ptrs.set(e.pointerId, p);
+      cv.setPointerCapture(e.pointerId);
+      if(ptrs.size === 2){
+        const [a, b] = [...ptrs.values()];
+        pinch = { d:Math.hypot(a.x-b.x, a.y-b.y) || 1, k:NG.cam.k, w:ngToWorld((a.x+b.x)/2, (a.y+b.y)/2) };
+        NG.drag = null; NG.mode = 'free'; NG.zoom = NG.panV = null;
+        return;
+      }
+      const n = pick(p, e.pointerType === 'touch');
+      NG.drag = { hit:n, node:null, sx:p.x, sy:p.y, px:p.x, py:p.y, t:e.timeStamp, vx:0, vy:0 };
+      NG.panV = null;
+    });
+    cv.addEventListener('pointermove', e => {
+      const p = at(e), g = NG.drag;
+      if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId, p);
+      if(pinch && ptrs.size >= 2){
+        const [a, b] = [...ptrs.values()], c = NG.cam;
+        c.k = Math.max(0.15, Math.min(5, pinch.k * Math.hypot(a.x-b.x, a.y-b.y) / pinch.d));
+        c.x = pinch.w.x - ((a.x+b.x)/2 - NG.W/2) / c.k; c.y = pinch.w.y - ((a.y+b.y)/2 - NG.H/2) / c.k;
+        ngWake(0);
+        return;
+      }
+      if(!g){ if(e.pointerType !== 'touch') setHover(pick(p)); return; }
+      if(!g.moved && Math.hypot(p.x - g.sx, p.y - g.sy) < 4) return;
+      if(!g.moved){
+        g.moved = true;
+        if(g.hit){ g.node = g.hit; NG.hover = g.hit; }
+        else { NG.mode = 'free'; NG.zoom = null; }
+        cv.style.cursor = 'grabbing';
+      }
+      const dt = Math.max(1, e.timeStamp - g.t) / 1000;
+      g.vx = g.vx * 0.6 + (p.x - g.px) / dt * 0.4; g.vy = g.vy * 0.6 + (p.y - g.py) / dt * 0.4;
+      if(g.node){
+        const w = ngToWorld(p.x, p.y);
+        // 잡아 흔드는 힘을 이웃에 바로 전달
+        if(!NG.mq.matches && g.wx !== undefined) g.node.nb.forEach((l, m) => {
+          m.vx += Math.max(-6, Math.min(6, (w.x - g.wx) * 0.22)); m.vy += Math.max(-6, Math.min(6, (w.y - g.wy) * 0.22));
+        });
+        g.wx = w.x; g.wy = w.y;
+        ngWake(0.55);
+      } else {
+        NG.cam.x -= (p.x - g.px) / NG.cam.k; NG.cam.y -= (p.y - g.py) / NG.cam.k;
+        ngWake(0);
+      }
+      g.px = p.x; g.py = p.y; g.t = e.timeStamp;
+    });
+    const end = e => {
+      if(!ptrs.delete(e.pointerId)) return;
+      const g = NG.drag;
+      NG.drag = null; cv.style.cursor = '';
+      if(pinch){ if(!ptrs.size) pinch = null; return; }
+      if(!g) return;
+      const idle = e.timeStamp - g.t > 80;             // 멈췄다 놓으면 던지지 않는다
+      if(!g.moved){
+        if(e.type === 'pointercancel') return;
+        if(!g.hit || g.hit === NG.focus) ngClear(); else ngFocus(g.hit);
+      } else if(g.node){
+        const v = idle ? 0 : 1 / 60 / NG.cam.k * 0.8, lim = q => Math.max(-22, Math.min(22, q * v));
+        g.node.vx = lim(g.vx); g.node.vy = lim(g.vy);
+        ngWake(0.7);
+      } else if(!idle && !NG.mq.matches) NG.panV = { x:g.vx, y:g.vy };
+      if(e.pointerType === 'touch') NG.hover = null;
+      ngWake(0);
+    };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    cv.addEventListener('pointerleave', () => { if(!NG.drag) setHover(null); });
+    // 휴대폰 — 노드를 잡거나 두 손가락일 때만 가로채고, 빈 곳의 세로 밀기는 페이지 스크롤로 남긴다
+    cv.addEventListener('touchstart', e => {
+      const r = cv.getBoundingClientRect(), q = e.touches[0];
+      if(e.touches.length > 1 || pick({ x:q.clientX - r.left, y:q.clientY - r.top }, true)) e.preventDefault();
+    }, { passive:false });
+    cv.addEventListener('dblclick', e => { if(!pick(at(e))) ngFit(); });
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? NG.H : 1, p = at(e);
+      ngZoomAt(p.x, p.y, Math.exp(-Math.max(-240, Math.min(240, e.deltaY * unit)) * 0.0016));
+    }, { passive:false });
 
-  NG.nodes.forEach(n => {                            // 노드
-    if(n.pop < 0.02) return;
-    const lit = n === act || n === NG.hover, halo = lit ? 0.6 : C.dark ? 0.24 : 0.1;
-    const R = n.dr * (lit ? 3.1 + Math.sin(t * 3) * (snap ? 0 : 0.25) : 2.4);
-    ctx.globalAlpha = halo * n.em; ctx.drawImage(NG.glow[n.cat], n.dx - R, n.dy - R, R*2, R*2);
-    ctx.globalAlpha = n.em * Math.min(1, n.pop * 1.5);
-    ctx.fillStyle = C.bg; ctx.beginPath(); ctx.arc(n.dx, n.dy, n.dr + 1.2, 0, 7); ctx.fill();
-    ctx.fillStyle = C[n.cat]; ctx.beginPath(); ctx.arc(n.dx, n.dy, n.dr, 0, 7); ctx.fill();
-    if(n.p.status === 'wip' || lit){
-      ctx.strokeStyle = lit ? C.ink : C[n.cat]; ctx.lineWidth = lit ? 1.8 : 1.1;
-      ctx.beginPath(); ctx.arc(n.dx, n.dy, n.dr + 3.2, 0, 7); ctx.stroke();
-    }
-  });
+    const DIR = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
+    cv.addEventListener('keydown', e => {
+      if(e.ctrlKey || e.metaKey || e.altKey) return;
+      if(DIR[e.key]){
+        const [ux, uy] = DIR[e.key], from = NG.hover || NG.focus;
+        let best = null, bs = 1e9;
+        NG.live.forEach(n => {
+          if(!from){ if(-n.deg < bs){ best = n; bs = -n.deg; } return; }
+          const dx = n.x - from.x, dy = n.y - from.y, along = dx*ux + dy*uy, side = Math.abs(dx*uy - dy*ux);
+          if(n !== from && along > 0 && along + side * 2 < bs){ best = n; bs = along + side * 2; }
+        });
+        if(best){ setHover(best); el('Live').textContent = `${best.name}, 연결 ${best.nb.size}개`; }
+      } else if(e.key === 'Enter' || e.key === ' '){ if(NG.hover) ngFocus(NG.hover); }
+      else if(e.key === 'Escape'){ setHover(null); ngClear(); }
+      else if(e.key === '+' || e.key === '=') ngZoomAt(NG.W/2, NG.H/2, 1.3);
+      else if(e.key === '-') ngZoomAt(NG.W/2, NG.H/2, 1/1.3);
+      else if(e.key === '0') ngFit();
+      else return;
+      e.preventDefault();
+    });
+    cv.addEventListener('blur', () => setHover(null));
 
-  ngDrawLabels(snap, act);
-  ctx.globalAlpha = 1;
+    // 정보창 — 이웃을 누르면 그 프로젝트로 이동
+    el('Info').addEventListener('click', e => {
+      if(e.target.closest('.network-info-close')){ ngClear(); cv.focus({ preventScroll:true }); return; }
+      const b = e.target.closest('[data-nid]');
+      if(b) ngFocus(NG.nodes[+b.dataset.nid]);
+      const j = e.target.closest('[data-jump]');
+      if(j) jumpToProject(projects.find(p => p.name === j.dataset.jump));
+    });
+    el('Info').addEventListener('pointerover', e => {
+      const b = e.target.closest('[data-nid]');
+      setHover(b ? NG.nodes[+b.dataset.nid] : null);
+    });
+    el('Info').addEventListener('pointerleave', () => setHover(null));
+    const legend = el('Legend');
+    legend.addEventListener('pointerover', e => { const c = e.target.closest('[data-cat]'); NG.catHover = c ? c.dataset.cat : null; ngWake(0); });
+    legend.addEventListener('pointerleave', () => { NG.catHover = null; ngWake(0); });
+
+    // 도구 버튼·조절판
+    const panel = el('Panel'), form = panel.querySelectorAll('[data-opt]');
+    const syncForm = () => form.forEach(el => { const v = NG.opt[el.dataset.opt]; el.type === 'checkbox' ? el.checked = v : el.value = v; });
+    const save = () => { try { localStorage.setItem(cfg.store, JSON.stringify(NG.opt)); } catch {} };
+    syncForm();
+    panel.addEventListener('input', e => {
+      const key = e.target.dataset.opt;
+      if(!key) return;
+      NG.opt[key] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value;
+      save();
+      if(key === 'hideOrphan') ngRender(NG.filtered); else ngWake(key === 'size' ? 0.15 : 0.8);
+    });
+    const TOOLS = {
+      panel: b => { panel.hidden = !panel.hidden; b.setAttribute('aria-expanded', String(!panel.hidden)); ngWake(0); },
+      in:  () => ngZoomAt(NG.W/2, NG.H/2, 1.4),
+      out: () => ngZoomAt(NG.W/2, NG.H/2, 1/1.4),
+      fit: ngFit,
+      full: () => document.fullscreenElement ? document.exitFullscreen() : view.requestFullscreen(),
+      reset: () => { NG.opt = { ...NG_DEFAULTS }; save(); syncForm(); ngRender(NG.filtered); },
+    };
+    view.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if(b) TOOLS[b.dataset.tool](b); });
+    if(!document.fullscreenEnabled) view.querySelector('[data-tool="full"]').hidden = true;
+
+    new ResizeObserver(() => ngWake(0)).observe(cv);
+    new IntersectionObserver(es => { NG.onScreen = es[es.length-1].isIntersecting; if(NG.onScreen) ngWake(0); }).observe(cv);
+    document.addEventListener('visibilitychange', () => ngWake(0));
+    new MutationObserver(() => { ngReadColors(); ngWake(0); }).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+  }
+
+  return { render:ngRender, replayStart:ngReplayStart, replayStep:ngReplayStep, frame:ngFrame, focus:ngFocus, state:() => NG };
 }
 
-// 중요한 이름부터 자리를 차지하고, 겹치는 이름은 숨긴다. 확대하면 빈자리가 늘어 더 나타난다.
-function ngDrawLabels(snap, act){
-  const { ctx, W, H, colors:C, cam } = NG, fs = Math.max(11, Math.min(14, 11.5 * Math.pow(cam.k, 0.4)));
-  const placed = [], hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
-  const font = bold => `${bold ? 600 : 400} ${fs}px "IBM Plex Sans","Malgun Gothic",sans-serif`;
-  const rank = n => (n === NG.hover ? 4e3 : 0) + (n === NG.focus ? 3e3 : 0) + (act && act.nb.has(n) ? 1e3 : 0) + (n.lab > 0.5 ? 1.5 : 0) + n.deg;
-  const show = new Set();
-  [...NG.live].sort((a, b) => rank(b) - rank(a)).forEach(n => {
-    const main = n === act || n === NG.hover;
-    const lit = act ? main || act.nb.has(n) : !NG.catHover || n.cat === NG.catHover;
-    if(!lit || n.pop < 0.4 || n.dx < -80 || n.dx > W + 80 || n.dy < -20 || n.dy > H + 20) return;
-    const text = main || cam.k > 1.5 ? n.p.name : n.short;
-    ctx.font = font(main);
-    const hw = ctx.measureText(text).width / 2 + 3, gap = n.dr + 6 + fs / 2;
-    const box = side => ({ x0:n.dx - hw, x1:n.dx + hw, y0:n.dy + side*gap - fs*0.62, y1:n.dy + side*gap + fs*0.62 });
-    const free = b => !placed.some(q => hit(b, q)) && !NG.live.some(m => m !== n && m.em > 0.5 &&
-      m.dx + m.dr > b.x0 && m.dx - m.dr < b.x1 && m.dy + m.dr > b.y0 && m.dy - m.dr < b.y1);
-    let b = box(n.side), ok = main || free(b);
-    if(!ok && n.lab < 0.08){ const alt = box(-n.side); if(free(alt)){ n.side = -n.side; b = alt; ok = true; } }
-    if(!ok) return;
-    placed.push(b); show.add(n); n.text = text; n.ly = n.side * gap; n.bold = main;
-  });
-  ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = C.bg; ctx.fillStyle = C.ink;
-  NG.nodes.forEach(n => {
-    n.lab += ((show.has(n) ? 1 : 0) - n.lab) * (snap ? 1 : 0.16);
-    if(n.lab < 0.03 || !n.text) return;
-    const main = n === act || n === NG.hover;
-    ctx.font = font(n.bold); ctx.globalAlpha = n.lab * (main ? 1 : 0.85);
-    ctx.strokeText(n.text, n.dx, n.dy + n.ly); ctx.fillText(n.text, n.dx, n.dy + n.ly);
-  });
-}
-
-/* ── 선택 ── */
-function ngPulse(n, power, max){
-  if(NG.mq.matches) return;
-  NG.waves.push({ x:n.x, y:n.y, r:0, max, power, color:NG.colors[n.cat], hit:new Set([n]) });
-}
-function ngFocus(n, quiet){
-  NG.focus = n;
-  // 이웃을 현재 각도 순서대로 궤도에 고르게 배정 (많으면 안팎 두 겹)
-  const nbs = [...n.nb.keys()].filter(m => m.vis).sort((a, b) => Math.atan2(a.y-n.y, a.x-n.x) - Math.atan2(b.y-n.y, b.x-n.x));
-  const c = nbs.length, r = Math.max(112, c * 15), two = c > 7;
-  const t0 = c ? Math.atan2(nbs[0].y - n.y, nbs[0].x - n.x) : 0;
-  NG.ring = nbs.map((m, i) => ({ n:m, t:t0 + i / c * Math.PI * 2, r: two && i % 2 ? r * 1.42 : r }));
-  NG.ringR = two ? r * 1.42 : r;
-  ngShowInfo(n);
-  if(quiet) return;
-  NG.mode = 'focus'; NG.zoom = NG.panV = null;
-  n.popV += 0.22;
-  ngPulse(n, 1, 620);
-  ngWake(0.7);
-}
-function ngClear(){
-  document.getElementById('networkInfo').classList.remove('visible');
-  if(!NG.focus) return;
-  NG.focus = null; NG.ring = []; NG.hover = null;
-  if(NG.mode === 'focus') NG.mode = 'fit';
-  ngWake(0.6);
-}
-function ngShowInfo(n){
-  const p = n.p, info = document.getElementById('networkInfo');
-  const nbs = [...n.nb].filter(([m]) => m.vis).sort((a, b) => b[1].w - a[1].w);
-  info.innerHTML = `<button type="button" class="network-info-close" aria-label="닫기">×</button>
-    <div class="network-info-title">${esc(p.name)}
+/* ── 네트워크 뷰 — 프로젝트가 점, 태그 2개 이상 공유가 연결 ── */
+const networkGraph = createGraph({
+  id:'network', view:'network', store:'netOpt', noun:'노드', title:'프로젝트 관계 그래프',
+  empty:'표시할 프로젝트가 없습니다.', nbTitle:'연결된 프로젝트',
+  legend:'<span class="network-legend-item"><span class="network-legend-ring"></span>진행중</span>',
+  build(){
+    const nodes = projects.map(p => ({ p, name:p.name, cat:p.cat, ringed:p.status === 'wip' })), links = [];
+    nodes.forEach((a, i) => {
+      const ta = new Set(a.p.tags);
+      nodes.slice(i + 1).forEach(b => {
+        const w = b.p.tags.filter(t => ta.has(t)).length;
+        if(w >= 2) links.push({ a, b, w });
+      });
+    });
+    return { nodes, links };
+  },
+  update(filtered, nodes){
+    const inFilter = new Set(filtered);
+    nodes.forEach(n => { n.show = inFilter.has(n.p); });
+  },
+  radius: n => 5 + Math.sqrt(n.deg) * 2.1,
+  info({ p }){
+    return `<div class="network-info-title">${esc(p.name)}
       <button type="button" class="copy-link-btn" data-copy-link="${esc(p.name)}" title="이 프로젝트 링크 복사" aria-label="링크 복사" style="vertical-align:middle">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l.7-.7a2.5 2.5 0 0 1 3.5 3.5l-.7.7M9 11.5l-.7.7a2.5 2.5 0 0 1-3.5-3.5l.7-.7"/></svg>
       </button>
     </div>
     <div class="network-info-meta">${p.date} · ${GROUP_LABELS[p.group]} · ${CAT_LABELS[p.cat]} · ${p.status === 'done' ? '완료' : '진행중'}</div>
     <div class="network-info-meta">${esc(p.desc)}</div>
-    <div class="network-info-tags">${p.tags.map(t=>`<span class="tag tag-filter" data-tag="${esc(t)}" role="button" tabindex="0" title="이 태그로 검색">${esc(t)}</span>`).join('')}</div>
-    <div class="network-info-meta" style="margin:12px 0 4px">연결된 프로젝트 <strong>${nbs.length}개</strong></div>
-    ${nbs.map(([m, l]) => {
-      const shared = m.p.tags.filter(t => p.tags.includes(t)).join(' · ');
-      return `<button type="button" class="network-nb" data-nid="${m.i}"><i style="background:var(--cat-${m.cat})"></i><span>${esc(m.p.name)}<small>${esc(shared)}</small></span></button>`;
-    }).join('')}`;
-  info.scrollTop = 0;
-  info.classList.add('visible');
-  document.getElementById('networkLive').textContent = `${p.name} 선택됨. 연결된 프로젝트 ${nbs.length}개.`;
-}
+    <div class="network-info-tags">${p.tags.map(t=>`<span class="tag tag-filter" data-tag="${esc(t)}" role="button" tabindex="0" title="이 태그로 검색">${esc(t)}</span>`).join('')}</div>`;
+  },
+  nbNote: (n, m) => m.p.tags.filter(t => n.p.tags.includes(t)).join(' · '),
+});
 
-/* ── 스토리 재생 연동 ── */
-function ngReplayStart(){
-  ngClear();
-  NG.nodes.forEach(n => { n.on = false; n.pop = 0; n.popV = 0; n.wait = 0; n.lab = 0; });
-  NG.waves = []; NG.mode = 'fit';
-  ngCollect();
-}
-function ngReplayStep(cursor){
-  const born = NG.nodes.filter(n => n.vis && !n.on && n.p.date <= cursor);
-  if(!born.length) return;
-  born.forEach(n => {
-    n.on = true;
-    const kin = [...n.nb.keys()].filter(m => m.on && m !== n);   // 이미 나온 이웃 곁에서 태어난다
-    const base = kin.length ? { x:kin.reduce((s,m) => s+m.x, 0)/kin.length, y:kin.reduce((s,m) => s+m.y, 0)/kin.length } : { x:n.x*0.5, y:n.y*0.5 };
-    n.x = base.x + Math.cos(n.ph) * 34; n.y = base.y + Math.sin(n.ph) * 34; n.vx = n.vy = 0;
-    ngPulse(n, 0.35, 240);
-  });
-  ngCollect();
-  ngWake(0.55);
-}
-
-/* ── 입력 (1회 등록) ── */
-function ngBindEvents(){
-  const cv = NG.canvas, view = document.getElementById('networkView'), ptrs = new Map();
-  let pinch = null;
-  const at = e => { const r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
-  const pick = (p, touch) => {
-    let best = null, bd = 1e9;
-    NG.live.forEach(n => {
-      const d = Math.hypot(n.dx - p.x, n.dy - p.y) - n.dr;
-      if(d < (touch ? 14 : 6) && d < bd){ best = n; bd = d; }
+/* ── 기술 지도 — 2회 이상 쓰인 태그가 점, 2건 이상 함께 쓰이면 연결 ── */
+const tagGraph = createGraph({
+  id:'tagMap', view:'tagmap', store:'tagOpt', noun:'태그', title:'기술 태그 관계 그래프',
+  empty:'표시할 태그가 없습니다.', nbTitle:'함께 쓰인 기술',
+  legend:'<span class="network-legend-item">점 크기 = 쓰인 프로젝트 수</span>',
+  build(){
+    const uses = new Map();
+    projects.forEach(p => p.tags.forEach(t => uses.set(t, [...(uses.get(t) || []), p])));
+    const nodes = [...uses].filter(([, ps]) => ps.length >= 2).map(([name, ps]) => {
+      const c = {};                                  // 색 = 이 태그가 가장 많이 쓰인 카테고리
+      ps.forEach(p => { c[p.cat] = (c[p.cat] || 0) + 1; });
+      return { name, ps, cnt:0, cat:Object.entries(c).sort((a, b) => b[1] - a[1])[0][0] };
     });
-    return best;
-  };
-  const setHover = n => {
-    if(NG.hover === n) return;
-    NG.hover = n;
-    cv.style.cursor = n ? 'pointer' : '';
-    ngWake(0);
-  };
-
-  cv.addEventListener('pointerdown', e => {
-    if(e.button) return;
-    const p = at(e);
-    ptrs.set(e.pointerId, p);
-    cv.setPointerCapture(e.pointerId);
-    if(ptrs.size === 2){
-      const [a, b] = [...ptrs.values()];
-      pinch = { d:Math.hypot(a.x-b.x, a.y-b.y) || 1, k:NG.cam.k, w:ngToWorld((a.x+b.x)/2, (a.y+b.y)/2) };
-      NG.drag = null; NG.mode = 'free'; NG.zoom = NG.panV = null;
-      return;
-    }
-    const n = pick(p, e.pointerType === 'touch');
-    NG.drag = { hit:n, node:null, sx:p.x, sy:p.y, px:p.x, py:p.y, t:e.timeStamp, vx:0, vy:0 };
-    NG.panV = null;
-  });
-  cv.addEventListener('pointermove', e => {
-    const p = at(e), g = NG.drag;
-    if(ptrs.has(e.pointerId)) ptrs.set(e.pointerId, p);
-    if(pinch && ptrs.size >= 2){
-      const [a, b] = [...ptrs.values()], c = NG.cam;
-      c.k = Math.max(0.15, Math.min(5, pinch.k * Math.hypot(a.x-b.x, a.y-b.y) / pinch.d));
-      c.x = pinch.w.x - ((a.x+b.x)/2 - NG.W/2) / c.k; c.y = pinch.w.y - ((a.y+b.y)/2 - NG.H/2) / c.k;
-      ngWake(0);
-      return;
-    }
-    if(!g){ if(e.pointerType !== 'touch') setHover(pick(p)); return; }
-    if(!g.moved && Math.hypot(p.x - g.sx, p.y - g.sy) < 4) return;
-    if(!g.moved){
-      g.moved = true;
-      if(g.hit){ g.node = g.hit; NG.hover = g.hit; }
-      else { NG.mode = 'free'; NG.zoom = null; }
-      cv.style.cursor = 'grabbing';
-    }
-    const dt = Math.max(1, e.timeStamp - g.t) / 1000;
-    g.vx = g.vx * 0.6 + (p.x - g.px) / dt * 0.4; g.vy = g.vy * 0.6 + (p.y - g.py) / dt * 0.4;
-    if(g.node){
-      const w = ngToWorld(p.x, p.y);
-      // 잡아 흔드는 힘을 이웃에 바로 전달
-      if(!NG.mq.matches && g.wx !== undefined) g.node.nb.forEach((l, m) => {
-        m.vx += Math.max(-6, Math.min(6, (w.x - g.wx) * 0.22)); m.vy += Math.max(-6, Math.min(6, (w.y - g.wy) * 0.22));
-      });
-      g.wx = w.x; g.wy = w.y;
-      ngWake(0.55);
-    } else {
-      NG.cam.x -= (p.x - g.px) / NG.cam.k; NG.cam.y -= (p.y - g.py) / NG.cam.k;
-      ngWake(0);
-    }
-    g.px = p.x; g.py = p.y; g.t = e.timeStamp;
-  });
-  const end = e => {
-    if(!ptrs.delete(e.pointerId)) return;
-    const g = NG.drag;
-    NG.drag = null; cv.style.cursor = '';
-    if(pinch){ if(!ptrs.size) pinch = null; return; }
-    if(!g) return;
-    const idle = e.timeStamp - g.t > 80;             // 멈췄다 놓으면 던지지 않는다
-    if(!g.moved){
-      if(e.type === 'pointercancel') return;
-      if(!g.hit || g.hit === NG.focus) ngClear(); else ngFocus(g.hit);
-    } else if(g.node){
-      const v = idle ? 0 : 1 / 60 / NG.cam.k * 0.8, lim = q => Math.max(-22, Math.min(22, q * v));
-      g.node.vx = lim(g.vx); g.node.vy = lim(g.vy);
-      ngWake(0.7);
-    } else if(!idle && !NG.mq.matches) NG.panV = { x:g.vx, y:g.vy };
-    if(e.pointerType === 'touch') NG.hover = null;
-    ngWake(0);
-  };
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
-  cv.addEventListener('pointerleave', () => { if(!NG.drag) setHover(null); });
-  // 휴대폰 — 노드를 잡거나 두 손가락일 때만 가로채고, 빈 곳의 세로 밀기는 페이지 스크롤로 남긴다
-  cv.addEventListener('touchstart', e => {
-    const r = cv.getBoundingClientRect(), q = e.touches[0];
-    if(e.touches.length > 1 || pick({ x:q.clientX - r.left, y:q.clientY - r.top }, true)) e.preventDefault();
-  }, { passive:false });
-  cv.addEventListener('dblclick', e => { if(!pick(at(e))) ngFit(); });
-  cv.addEventListener('wheel', e => {
-    e.preventDefault();
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? NG.H : 1, p = at(e);
-    ngZoomAt(p.x, p.y, Math.exp(-Math.max(-240, Math.min(240, e.deltaY * unit)) * 0.0016));
-  }, { passive:false });
-
-  const DIR = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
-  cv.addEventListener('keydown', e => {
-    if(e.ctrlKey || e.metaKey || e.altKey) return;
-    if(DIR[e.key]){
-      const [ux, uy] = DIR[e.key], from = NG.hover || NG.focus;
-      let best = null, bs = 1e9;
-      NG.live.forEach(n => {
-        if(!from){ if(-n.deg < bs){ best = n; bs = -n.deg; } return; }
-        const dx = n.x - from.x, dy = n.y - from.y, along = dx*ux + dy*uy, side = Math.abs(dx*uy - dy*ux);
-        if(n !== from && along > 0 && along + side * 2 < bs){ best = n; bs = along + side * 2; }
-      });
-      if(best){ setHover(best); document.getElementById('networkLive').textContent = `${best.p.name}, 연결 ${best.nb.size}개`; }
-    } else if(e.key === 'Enter' || e.key === ' '){ if(NG.hover) ngFocus(NG.hover); }
-    else if(e.key === 'Escape'){ setHover(null); ngClear(); }
-    else if(e.key === '+' || e.key === '=') ngZoomAt(NG.W/2, NG.H/2, 1.3);
-    else if(e.key === '-') ngZoomAt(NG.W/2, NG.H/2, 1/1.3);
-    else if(e.key === '0') ngFit();
-    else return;
-    e.preventDefault();
-  });
-  cv.addEventListener('blur', () => setHover(null));
-
-  // 정보창 — 이웃을 누르면 그 프로젝트로 이동
-  document.getElementById('networkInfo').addEventListener('click', e => {
-    if(e.target.closest('.network-info-close')){ ngClear(); cv.focus({ preventScroll:true }); return; }
-    const b = e.target.closest('.network-nb');
-    if(b) ngFocus(NG.nodes[+b.dataset.nid]);
-  });
-  document.getElementById('networkInfo').addEventListener('pointerover', e => {
-    const b = e.target.closest('.network-nb');
-    setHover(b ? NG.nodes[+b.dataset.nid] : null);
-  });
-  document.getElementById('networkInfo').addEventListener('pointerleave', () => setHover(null));
-  const legend = document.getElementById('networkLegend');
-  legend.addEventListener('pointerover', e => { const c = e.target.closest('[data-cat]'); NG.catHover = c ? c.dataset.cat : null; ngWake(0); });
-  legend.addEventListener('pointerleave', () => { NG.catHover = null; ngWake(0); });
-
-  // 도구 버튼·조절판
-  const panel = document.getElementById('networkPanel'), form = panel.querySelectorAll('[data-opt]');
-  const syncForm = () => form.forEach(el => { const v = NG.opt[el.dataset.opt]; el.type === 'checkbox' ? el.checked = v : el.value = v; });
-  const save = () => { try { localStorage.setItem('netOpt', JSON.stringify(NG.opt)); } catch {} };
-  syncForm();
-  panel.addEventListener('input', e => {
-    const key = e.target.dataset.opt;
-    if(!key) return;
-    NG.opt[key] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value;
-    save();
-    if(key === 'hideOrphan') renderNetwork(NG.filtered); else ngWake(key === 'size' ? 0.15 : 0.8);
-  });
-  const TOOLS = {
-    panel: b => { panel.hidden = !panel.hidden; b.setAttribute('aria-expanded', String(!panel.hidden)); ngWake(0); },
-    in:  () => ngZoomAt(NG.W/2, NG.H/2, 1.4),
-    out: () => ngZoomAt(NG.W/2, NG.H/2, 1/1.4),
-    fit: ngFit,
-    full: () => document.fullscreenElement ? document.exitFullscreen() : view.requestFullscreen(),
-    reset: () => { NG.opt = { ...NG_DEFAULTS }; save(); syncForm(); renderNetwork(NG.filtered); },
-  };
-  view.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if(b) TOOLS[b.dataset.tool](b); });
-  if(!document.fullscreenEnabled) view.querySelector('[data-tool="full"]').hidden = true;
-
-  new ResizeObserver(() => ngWake(0)).observe(cv);
-  new IntersectionObserver(es => { NG.onScreen = es[es.length-1].isIntersecting; if(NG.onScreen) ngWake(0); }).observe(cv);
-  document.addEventListener('visibilitychange', () => ngWake(0));
-  new MutationObserver(() => { ngReadColors(); ngWake(0); }).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
-}
-
-/* ── 태그 공출현 지도 (기술 지도) ────────────────────────── */
-// 전체 프로젝트 기준 등장 2회 이상인 태그만 노드로, force 레이아웃을 1회 캐시한다.
-let tagLayoutCache = null;
-function computeTagLayout(){
-  if(tagLayoutCache) return tagLayoutCache;
-  const freq = {};
-  projects.forEach(p => p.tags.forEach(t => { freq[t] = (freq[t]||0)+1; }));
-  const tagNames = Object.keys(freq).filter(t => freq[t] >= 2);
-  const W = NET_W, H = NET_H;
-  const nodes = tagNames.map((t,i) => {
-    const a = (i / tagNames.length) * Math.PI * 2;
-    const r = 180 + (i % 3) * 50;
-    return { t, x: W/2 + Math.cos(a)*r, y: H/2 + Math.sin(a)*r, vx:0, vy:0 };
-  });
-  const idx = new Map(nodes.map((n,i) => [n.t, i]));
-  const co = {};
-  projects.forEach(p => {
-    const ts = p.tags.filter(t => idx.has(t));
-    for(let i=0; i<ts.length; i++) for(let j=i+1; j<ts.length; j++){
-      const a = idx.get(ts[i]), b = idx.get(ts[j]);
-      const key = a < b ? a+'_'+b : b+'_'+a;
-      co[key] = (co[key]||0)+1;
-    }
-  });
-  const links = Object.entries(co).filter(([,w]) => w >= 2).map(([k,w]) => {
-    const [a,b] = k.split('_').map(Number);
-    return { source:a, target:b, w };
-  });
-  // 노드 색 = 이 태그가 가장 많이 등장한 카테고리
-  nodes.forEach(n => {
-    const catCount = {};
-    projects.forEach(p => { if(p.tags.includes(n.t)) catCount[p.cat] = (catCount[p.cat]||0)+1; });
-    n.cat = Object.entries(catCount).sort((a,b) => b[1]-a[1])[0][0];
-  });
-  const REPEL = 1800, SPRING_K = 0.03, SPRING_LEN = 80, CENTER = 0.008, DAMP = 0.82;
-  for(let it=0; it<240; it++){
-    for(let a=0; a<nodes.length; a++){
-      for(let b=a+1; b<nodes.length; b++){
-        const na = nodes[a], nb = nodes[b];
-        const dx = nb.x-na.x, dy = nb.y-na.y;
-        const d2 = dx*dx+dy*dy+1, d = Math.sqrt(d2), f = REPEL/d2;
-        na.vx -= (dx/d)*f; na.vy -= (dy/d)*f; nb.vx += (dx/d)*f; nb.vy += (dy/d)*f;
-      }
-    }
-    links.forEach(l => {
-      const a = nodes[l.source], b = nodes[l.target];
-      const dx = b.x-a.x, dy = b.y-a.y;
-      const d = Math.sqrt(dx*dx+dy*dy)+0.1, f = (d-SPRING_LEN)*SPRING_K;
-      a.vx += (dx/d)*f; a.vy += (dy/d)*f; b.vx -= (dx/d)*f; b.vy -= (dy/d)*f;
-    });
-    nodes.forEach(n => {
-      n.vx += (W/2-n.x)*CENTER; n.vy += (H/2-n.y)*CENTER;
-      n.vx *= DAMP; n.vy *= DAMP; n.x += n.vx; n.y += n.vy;
-      n.x = Math.max(30, Math.min(W-30, n.x));
-      n.y = Math.max(30, Math.min(H-50, n.y));
-    });
-  }
-  tagLayoutCache = { nodes, links };
-  return tagLayoutCache;
-}
-
-function renderTagMap(filtered){
-  const svgEl  = document.getElementById('tagMapSvg');
-  const legend = document.getElementById('tagMapLegend');
-  const W = NET_W, H = NET_H;
-  svgEl.setAttribute('viewBox', filtered.length === 0
-    ? `0 0 ${W} ${H}` : `${tagVB.x} ${tagVB.y} ${tagVB.w} ${tagVB.h}`);
-  svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-
-  if(filtered.length === 0){
-    svgEl.innerHTML = `<foreignObject x="0" y="0" width="${W}" height="${H}">
-      <div xmlns="http://www.w3.org/1999/xhtml" class="network-empty">표시할 태그가 없습니다.</div>
-    </foreignObject>`;
-    legend.innerHTML = '';
-    return;
-  }
-
-  const layout = computeTagLayout();
-  const freqNow = {};
-  filtered.forEach(p => p.tags.forEach(t => { freqNow[t] = (freqNow[t]||0)+1; }));
-
-  // 현재 필터 기준 공출현 재계산 (노드 좌표는 고정, 연결만 새로 그림)
-  const idxByTag = new Map(layout.nodes.map((n,i) => [n.t, i]));
-  const coNow = {};
-  filtered.forEach(p => {
-    const ts = p.tags.filter(t => idxByTag.has(t));
-    for(let i=0; i<ts.length; i++) for(let j=i+1; j<ts.length; j++){
-      const a = idxByTag.get(ts[i]), b = idxByTag.get(ts[j]);
-      const key = a < b ? a+'_'+b : b+'_'+a;
-      coNow[key] = (coNow[key]||0)+1;
-    }
-  });
-  const links = Object.entries(coNow).filter(([,w]) => w >= 2).map(([k,w]) => {
-    const [a,b] = k.split('_').map(Number);
-    return { source:a, target:b, w };
-  });
-
-  let edgeSvg = '', nodeSvg = '', labelSvg = '';
-  links.forEach(l => {
-    const a = layout.nodes[l.source], b = layout.nodes[l.target];
-    const op = Math.min(0.3 + l.w*0.08, 0.6);
-    edgeSvg += `<line class="network-edge" data-a="${l.source}" data-b="${l.target}" `
-         + `x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" `
-         + `stroke="#b4b4b4" stroke-opacity="${op}" stroke-width="${Math.min(0.8+l.w*0.3, 2).toFixed(2)}"/>`;
-  });
-  layout.nodes.forEach((n, i) => {
-    const cnt = freqNow[n.t] || 0;
-    const r = +(4 + Math.sqrt(cnt) * 3.2).toFixed(1);
-    const dimCls = cnt === 0 ? ' dim' : '';
-    nodeSvg += `<circle class="network-node tag-filter${dimCls}" data-id="${i}" data-tag="${esc(n.t)}" `
-         + `tabindex="0" role="button" aria-label="태그 ${esc(n.t)}" `
-         + `cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r}" fill="var(--cat-${n.cat})">`
-         + `<title>${esc(n.t)} · ${cnt}개 — 클릭하여 검색</title></circle>`;
-    labelSvg += `<text class="network-label${dimCls}" data-id="${i}" `
-         + `x="${n.x.toFixed(1)}" y="${(n.y + r + 11).toFixed(1)}" text-anchor="middle">${esc(n.t)}</text>`;
-  });
-
-  svgEl.innerHTML =
-    `<g class="edges">${edgeSvg}</g>` +
-    `<g class="labels">${labelSvg}</g>` +
-    `<g class="nodes">${nodeSvg}</g>`;
-
-  const legendItems = [
-    ['ai','AI / LLM'],['data','데이터'],['doc','문서'],
-    ['mcp','MCP'],['util','유틸'],['finance','재테크']
-  ];
-  legend.innerHTML = legendItems.map(([k,v]) =>
-    `<span class="network-legend-item"><span class="network-legend-swatch" style="background:var(--cat-${k})"></span>${v}</span>`
-  ).join('') + `<span class="network-legend-item" style="margin-left:auto">태그 ${layout.nodes.length}개 · 원 크기 = 현재 필터 등장 빈도</span>`;
-
-  // 호버 시 이웃 태그 강조 (드래그 없이 hover만 지원)
-  const neighborsOf = id => {
-    const s = new Set();
-    links.forEach(l => { if(l.source === id) s.add(l.target); if(l.target === id) s.add(l.source); });
-    return s;
-  };
-  const clearTagEmphasis = () => {
-    svgEl.querySelectorAll('.network-node, .network-edge, .network-label').forEach(n => n.classList.remove('highlight','active'));
-    svgEl.querySelectorAll('.network-node.tag-filter').forEach(n => {
-      n.classList.toggle('dim', (freqNow[layout.nodes[+n.dataset.id].t]||0) === 0);
-    });
-    svgEl.querySelectorAll('.network-label').forEach(n => {
-      n.classList.toggle('dim', (freqNow[layout.nodes[+n.dataset.id].t]||0) === 0);
-    });
-  };
-  svgEl.querySelectorAll('.network-node').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-      const id = +el.dataset.id;
-      const nbrs = neighborsOf(id);
-      svgEl.querySelectorAll('.network-node').forEach(n2 => {
-        const nid = +n2.dataset.id;
-        n2.classList.toggle('active', nid === id);
-        n2.classList.toggle('dim', nid !== id && !nbrs.has(nid));
-      });
-      svgEl.querySelectorAll('.network-label').forEach(n2 => {
-        const nid = +n2.dataset.id;
-        n2.classList.toggle('active', nid === id || nbrs.has(nid));
-        n2.classList.toggle('dim', nid !== id && !nbrs.has(nid));
-      });
-      svgEl.querySelectorAll('.network-edge').forEach(ln => {
-        const isHi = +ln.dataset.a === id || +ln.dataset.b === id;
-        ln.classList.toggle('highlight', isHi);
-        ln.classList.toggle('dim', !isHi);
-      });
-    });
-    el.addEventListener('mouseleave', clearTagEmphasis);
-  });
-}
+    const links = [];
+    nodes.forEach((a, i) => nodes.slice(i + 1).forEach(b => {
+      const both = a.ps.filter(p => b.ps.includes(p));
+      if(both.length >= 2) links.push({ a, b, both, w:both.length });
+    }));
+    return { nodes, links };
+  },
+  update(filtered, nodes, links){
+    const inFilter = new Set(filtered), count = ps => ps.filter(p => inFilter.has(p)).length;
+    nodes.forEach(n => { n.cnt = count(n.ps); n.show = n.cnt > 0; });
+    links.forEach(l => { const w = count(l.both); l.w = w >= 2 ? w : 0; });
+  },
+  radius: n => 4 + Math.sqrt(n.cnt) * 2.8,
+  info(n){
+    return `<div class="network-info-title">${esc(n.name)}</div>
+    <div class="network-info-meta">프로젝트 ${n.cnt}개 · 주로 ${CAT_LABELS[n.cat]}</div>
+    <div class="network-info-tags"><span class="tag tag-filter" data-tag="${esc(n.name)}" role="button" tabindex="0">이 태그로 검색</span></div>`;
+  },
+  nbNote: (n, m, l) => `프로젝트 ${l.w}개에서 함께 사용`,
+  infoAfter(n, filtered){
+    const ps = n.ps.filter(p => filtered.includes(p)).sort((a, b) => b.date.localeCompare(a.date));
+    return `<div class="network-info-meta network-info-head">사용한 프로젝트 <strong>${ps.length}개</strong></div>`
+      + ps.map(p => `<button type="button" class="network-nb" data-jump="${esc(p.name)}" title="타임라인에서 보기"><i style="background:var(--cat-${p.cat})"></i><span>${esc(p.name)}<small>${p.date}</small></span></button>`).join('');
+  },
+});
+const GRAPHS = { network:networkGraph, tagmap:tagGraph };
 
 /* ── 뷰 토글 ────────────────────────────────────────────── */
 function setView(v){
@@ -2949,55 +2815,6 @@ document.getElementById('paletteInput').addEventListener('input', e => {
 document.getElementById('paletteOverlay').addEventListener('click', e => {
   if(e.target === e.currentTarget) closePalette();
 });
-
-/* ── 기술 지도 팬/줌 (viewBox 조작) — 1회 등록. 노드 클릭은 기존 .tag-filter 위임 유지 ── */
-(function initTagMapInteractions(){
-  const svgEl = document.getElementById('tagMapSvg');
-  const toSVG = (cx, cy) => {
-    const r = svgEl.getBoundingClientRect();
-    return {
-      x: tagVB.x + (cx - r.left) / r.width  * tagVB.w,
-      y: tagVB.y + (cy - r.top)  / r.height * tagVB.h,
-    };
-  };
-  const applyVB = () => svgEl.setAttribute('viewBox',
-    `${tagVB.x} ${tagVB.y} ${tagVB.w} ${tagVB.h}`);
-  let pan = null;
-
-  svgEl.addEventListener('wheel', e => {
-    e.preventDefault();
-    const p = toSVG(e.clientX, e.clientY);
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? NET_H : 1;
-    const step = Math.min(Math.abs(e.deltaY) * unit / 100, 3);
-    const f  = e.deltaY < 0 ? Math.pow(0.95, step) : Math.pow(1.0526, step);
-    const nw = Math.min(Math.max(tagVB.w * f, 220), NET_W * 4);
-    const nh = nw * (NET_H / NET_W);
-    tagVB.x = p.x - (p.x - tagVB.x) * (nw / tagVB.w);
-    tagVB.y = p.y - (p.y - tagVB.y) * (nh / tagVB.h);
-    tagVB.w = nw; tagVB.h = nh;
-    applyVB();
-  }, { passive:false });
-
-  svgEl.addEventListener('mousedown', e => {
-    if(e.target.closest('.network-node')) return;   // 노드는 클릭(검색) 전용
-    pan = { mx:e.clientX, my:e.clientY, vx:tagVB.x, vy:tagVB.y };
-    svgEl.style.cursor = 'grabbing';
-  });
-  window.addEventListener('mousemove', e => {
-    if(!pan) return;
-    const r = svgEl.getBoundingClientRect();
-    tagVB.x = pan.vx - (e.clientX - pan.mx) / r.width  * tagVB.w;
-    tagVB.y = pan.vy - (e.clientY - pan.my) / r.height * tagVB.h;
-    applyVB();
-  });
-  window.addEventListener('mouseup', () => { pan = null; svgEl.style.cursor = ''; });
-
-  // 더블클릭 → 뷰 리셋
-  svgEl.addEventListener('dblclick', () => {
-    tagVB = { x:0, y:0, w:NET_W, h:NET_H };
-    applyVB();
-  });
-})();
 
 /* ── 초기화 ─────────────────────────────────────────────── */
 loadURL();
