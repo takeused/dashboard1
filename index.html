@@ -328,11 +328,6 @@ a:focus-visible,
 .badge.done{color:#166534;border-color:#166534;background:rgba(22,101,52,.06)}
 .badge.wip{color:#92400e;border-color:#92400e;background:rgba(146,64,14,.06)}
 .badge.new-badge{color:#fff;border-color:var(--primary);background:var(--primary)}
-.badge.age-badge{color:var(--ink-muted);border-color:var(--hairline);background:var(--surface-1)}
-.badge.age-badge.old{color:var(--cat-mcp);border-color:var(--cat-mcp);background:color-mix(in srgb, var(--cat-mcp) 8%, transparent)}
-.wip-summary{margin:0 0 16px -24px;padding:0 0 0 24px;font-size:14px;letter-spacing:0.16px;color:var(--ink-muted)}
-.wip-summary strong{color:var(--ink);font-weight:600}
-.month-header .wip-hint{font-weight:400;color:var(--ink-subtle);font-size:12px}
 .lineage{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--ink-muted)}
 .lin-chip{padding:1px 8px;border:1px solid var(--hairline);border-radius:999px;background:var(--surface-1);white-space:nowrap;cursor:default}
 .lin-chip i{font-style:normal;color:var(--ink-subtle);margin-left:2px}
@@ -600,6 +595,102 @@ a:focus-visible,
   .network-view .network-legend{gap:6px 12px;padding:8px 12px;font-size:10px}
 }
 
+/* ── 진행 중 보드 ────────────────────────────────────────── */
+.bd-stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--hairline);background:var(--canvas)}
+.bd-stat{padding:16px 20px;min-width:0}
+.bd-stat+.bd-stat{border-left:1px solid var(--hairline)}
+.bd-stat span{display:block;font-size:12px;color:var(--ink-muted)}
+.bd-stat strong{font-size:28px;font-weight:300;line-height:1.25;font-variant-numeric:tabular-nums}
+.bd-stat strong small{font-size:14px;font-weight:400;margin-left:2px}
+.bd-stat em{display:block;font-style:normal;font-size:12px;color:var(--ink-subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-track{position:relative;margin:-1px 0 24px;border:1px solid var(--hairline);background:var(--canvas);padding:0 20px}
+.bd-plot{position:relative}
+.bd-zone{position:absolute;top:0;bottom:0;border-left:1px dashed var(--hairline);padding:8px 0 0 8px;font-size:11px;color:var(--ink-subtle);pointer-events:none;white-space:nowrap}
+.bd-zone.first{border-left:none;padding-left:0}
+.bd-axis{position:absolute;left:0;right:0;bottom:28px;height:1px;background:var(--ink-subtle)}
+.bd-tick{position:absolute;bottom:6px;font-size:11px;color:var(--ink-subtle);transform:translateX(-50%);white-space:nowrap}
+.bd-tick.now{color:var(--primary);font-weight:600;transform:translateX(-100%)}
+.bd-stem{position:absolute;bottom:28px;width:1px;background:var(--c);opacity:.35;transform-origin:bottom;pointer-events:none}
+.bd-pin{
+  position:absolute;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px 0 0;border:none;cursor:pointer;
+  background:var(--canvas);color:var(--ink-muted);font:inherit;font-size:12px;white-space:nowrap;transition:color .15s;
+}
+.bd-pin i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.bd-pin.flip{flex-direction:row-reverse;padding:0 0 0 8px}
+.bd-pin:hover,.bd-pin.on{color:var(--ink);z-index:2}
+.bd-pin:hover i,.bd-pin.on i{transform:scale(1.35);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
+.bd-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin-bottom:8px;font-size:12px;color:var(--ink-muted)}
+.bd-touch{display:none}
+@media(hover:none){.bd-mouse{display:none}.bd-touch{display:inline}}
+.bd-reset{border:1px solid var(--hairline);background:var(--canvas);color:var(--ink);font:inherit;font-size:12px;padding:5px 12px;cursor:pointer;flex:none}
+.bd-reset:hover{background:var(--surface-1)}
+.bd-lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.bd-lane{background:var(--surface-1);border-top:2px solid var(--ink-subtle);padding:12px;min-height:220px;transition:background .18s,box-shadow .18s}
+.bd-lane[data-lane="focus"]{border-top-color:var(--primary)}
+.bd-lane.over{background:color-mix(in srgb,var(--primary) 9%,var(--surface-1));box-shadow:inset 0 0 0 2px var(--primary)}
+.bd-lane h3{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:600}
+.bd-lane h3 span{font-weight:400;color:var(--ink-muted);font-variant-numeric:tabular-nums}
+.bd-lane>p{font-size:12px;color:var(--ink-muted);margin-bottom:12px}
+.bd-empty{border:1px dashed var(--ink-subtle);padding:24px 12px;text-align:center;font-size:12px;color:var(--ink-muted)}
+.bd-card{
+  position:relative;background:var(--canvas);border:1px solid var(--hairline);padding:12px 14px 16px;overflow:hidden;
+  user-select:none;transition:border-color .15s,box-shadow .2s,translate .2s;
+}
+.bd-card+.bd-card{margin-top:8px}
+.bd-card:hover,.bd-card.on{border-color:var(--c);box-shadow:0 6px 18px rgba(0,0,0,.10);translate:0 -2px}
+.bd-card.lifted{opacity:.35;border-style:dashed;box-shadow:none;translate:none}
+.bd-ghost{position:fixed;z-index:60;margin:0!important;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.28);border-color:var(--c)}
+body.bd-dragging,body.bd-dragging *{cursor:grabbing!important}
+.bd-top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-muted)}
+.bd-top i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.bd-top b{margin-left:auto;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.bd-title{display:block;width:100%;margin:6px 0 4px;border:none;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;line-height:1.35;text-align:left;cursor:pointer}
+.bd-title::after{content:'';position:absolute;inset:0}
+.bd-title:focus-visible{outline:none}
+.bd-title:focus-visible::after{outline:2px solid var(--primary);outline-offset:-2px}
+.bd-desc{font-size:13px;line-height:1.5;color:var(--ink-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bd-foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--ink-muted)}
+.bd-foot>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.bd-foot .fav-btn,.bd-foot a{position:relative;z-index:1}
+.bd-foot a{color:var(--primary);text-decoration:none;white-space:nowrap}
+.bd-foot a:hover{text-decoration:underline}
+.bd-meter{position:absolute;left:0;bottom:0;height:3px;background:var(--c);opacity:.75}
+.bd-dlg{
+  position:fixed;inset:0 0 0 auto;width:min(460px,100vw);height:100dvh;max-width:none;max-height:none;
+  border:none;border-left:3px solid var(--c);background:var(--canvas);color:var(--ink);padding:28px;overflow:auto;
+}
+.bd-dlg[open]{animation:bd-in .28s cubic-bezier(.2,.8,.2,1)}
+.bd-dlg::backdrop{background:rgba(0,0,0,.45)}
+@keyframes bd-in{from{transform:translateX(40px);opacity:0}}
+.bd-dlg h2{font-size:22px;font-weight:600;line-height:1.3;margin:8px 32px 4px 0}
+.bd-dlg h4{font-size:12px;font-weight:600;color:var(--ink-muted);margin:22px 0 8px}
+.bd-dlg p{font-size:14px;line-height:1.65}
+.bd-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border:none;background:none;color:var(--ink-muted);font-size:22px;cursor:pointer}
+.bd-x:hover{background:var(--surface-1);color:var(--ink)}
+.bd-seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--hairline)}
+.bd-seg button{border:none;background:none;color:var(--ink);font:inherit;font-size:13px;padding:9px 0;cursor:pointer}
+.bd-seg button+button{border-left:1px solid var(--hairline)}
+.bd-seg button:hover{background:var(--surface-1)}
+.bd-seg button[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+.bd-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.bd-acts a,.bd-acts button{border:1px solid var(--primary);background:none;color:var(--primary);font:inherit;font-size:13px;padding:8px 14px;cursor:pointer;text-decoration:none}
+.bd-acts a{background:var(--primary);color:var(--on-primary)}
+.bd-acts button:hover{background:var(--surface-1)}
+@media(max-width:1000px){
+  .bd-lanes{grid-template-columns:repeat(4,min(300px,82%));overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+  .bd-lane{scroll-snap-align:start}
+}
+@media(max-width:640px){
+  .bd-stats{grid-template-columns:1fr 1fr}
+  .bd-stat{padding:12px 14px}
+  .bd-stat:nth-child(3){border-left:none}
+  .bd-stat:nth-child(n+3){border-top:1px solid var(--hairline)}
+  .bd-pin span{display:none}
+  .bd-pin{padding:0;background:none}
+  .bd-dlg{padding:22px 18px}
+}
+@media(prefers-reduced-motion:reduce){.bd-dlg[open]{animation:none}.bd-card,.bd-pin i{transition:none}}
+
 /* ── Command Palette ─────────────────────────────────────── */
 .palette-overlay{
   position:fixed;inset:0;
@@ -844,7 +935,9 @@ a:focus-visible,
     <div class="active-chips" id="activeChips"></div>
 
     <div class="timeline" id="timeline"></div>
-    <div class="timeline" id="wipBoard" hidden></div>
+    <div id="wipBoard" hidden></div>
+    <dialog class="bd-dlg" id="bdDialog" aria-labelledby="bdDlgTitle"></dialog>
+    <div id="bdLive" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
     <div class="network-view" id="networkView" hidden></div>
     <div class="network-view" id="tagMapView" hidden></div>
 
@@ -1208,53 +1301,6 @@ function renderTimeline(filtered){
     g.dataset.date = d;
     grouped[d].forEach(p => g.appendChild(buildTlRow(p, now)));
     tl.appendChild(g);
-  });
-}
-
-/* ── 진행 중 보드 ───────────────────────────────────────── */
-// 진행 중(wip) 항목을 등록일 기준 경과일로 나눠 오래된 것부터 보여 준다 (실제 오늘 기준).
-const WIP_TIERS = [
-  { key:'old',    min:61, label:'2개월 이상',  hint:'정리하거나 마무리할 후보' },
-  { key:'mid',    min:15, label:'2주 ~ 2개월', hint:'' },
-  { key:'recent', min:0,  label:'최근 2주',    hint:'' },
-];
-function renderWipBoard(filtered){
-  const wb  = document.getElementById('wipBoard');
-  const now = Date.now();
-  const wip = filtered.filter(p => p.status === 'wip');
-  wb.innerHTML = '';
-
-  if(wip.length === 0){
-    wb.innerHTML = `<p style="color:var(--ink-muted);padding:32px 0;font-size:14px;letter-spacing:0.16px">
-      현재 필터에 해당하는 진행 중 프로젝트가 없습니다.</p>`;
-    return;
-  }
-
-  const ageOf = p => Math.max(0, Math.floor((now - new Date(p.date + 'T00:00:00').getTime()) / 86400000));
-  const sorted = wip.slice().sort((a,b) => ageOf(b) - ageOf(a));
-  const oldCount = sorted.filter(p => ageOf(p) >= WIP_TIERS[0].min).length;
-
-  const sum = document.createElement('div');
-  sum.className = 'wip-summary';
-  sum.innerHTML = `진행 중 <strong>${wip.length}건</strong> · 2개월 이상 지난 항목 <strong>${oldCount}건</strong> `
-    + `· 등록일 기준 경과일, 오래된 순`;
-  wb.appendChild(sum);
-
-  WIP_TIERS.forEach(tier => {
-    const items = sorted.filter(p => WIP_TIERS.find(t => ageOf(p) >= t.min) === tier);
-    if(!items.length) return;
-    const g = document.createElement('div');
-    g.className = 'date-group';
-    g.innerHTML = `<div class="month-header">${tier.label}<span>${items.length}건</span>`
-      + (tier.hint ? `<span class="wip-hint">${tier.hint}</span>` : '') + `</div>`;
-    items.forEach(p => {
-      const row = buildTlRow(p, now);
-      const a = ageOf(p);
-      row.querySelector('.card-badges').insertAdjacentHTML('afterbegin',
-        `<span class="badge age-badge${a >= WIP_TIERS[0].min ? ' old' : ''}">${a}일 경과</span>`);
-      g.appendChild(row);
-    });
-    wb.appendChild(g);
   });
 }
 
@@ -2422,6 +2468,247 @@ const tagGraph = createGraph({
   },
 });
 const GRAPHS = { network:networkGraph, tagmap:tagGraph };
+
+/* ── 진행 중 보드 ───────────────────────────────────────── */
+// 기본 칸은 기록에 있는 사실(결과 링크·등록일)로만 정하고, 직접 옮긴 카드만 localStorage에 기억한다.
+const BD_LANES = [
+  { key:'focus', label:'집중',   rule:'시작한 지 3개월 이내' },
+  { key:'doing', label:'진행',   rule:'3~6개월째 이어가는 중' },
+  { key:'wrap',  label:'마무리', rule:'열어 볼 결과물이 있음' },
+  { key:'check', label:'점검',   rule:'6개월 넘음 · 정리할지 판단' },
+];
+const BD_3M = 92, BD_6M = 183;
+const bdAge  = p => Math.max(0, Math.floor((Date.now() - new Date(p.date + 'T00:00:00')) / 86400000));
+const bdAuto = p => p.url ? 'wrap' : bdAge(p) <= BD_3M ? 'focus' : bdAge(p) <= BD_6M ? 'doing' : 'check';
+let bdMoved = {};
+try { bdMoved = JSON.parse(localStorage.getItem('boardLanes') || '{}') || {}; } catch {}
+const bdLane = p => BD_LANES.some(l => l.key === bdMoved[p.name]) ? bdMoved[p.name] : bdAuto(p);
+const bdCard = name => document.querySelector(`#wipBoard .bd-card[data-name="${CSS.escape(name)}"]`);
+const bdFind = name => projects.find(p => p.name === name);
+let bdItems = [], bdDragEnd = 0;
+
+function bdSetLane(p, lane, fromRect){
+  if(lane === bdAuto(p)) delete bdMoved[p.name]; else bdMoved[p.name] = lane;
+  try { localStorage.setItem('boardLanes', JSON.stringify(bdMoved)); } catch {}
+  renderWipBoard(bdItems, fromRect && { [p.name]:fromRect });
+  document.getElementById('bdLive').textContent = `${p.name}, ${BD_LANES.find(l => l.key === lane).label} 칸으로 옮김`;
+}
+
+function renderWipBoard(filtered, fromRects){
+  const wb = document.getElementById('wipBoard');
+  bdItems = filtered;
+  const wip = filtered.filter(p => p.status === 'wip')
+    .sort((a, b) => (currentSort === 'asc' ? 1 : -1) * a.date.localeCompare(b.date));
+  if(!wip.length){
+    wb.innerHTML = `<div class="bd-empty">현재 필터에 해당하는 진행 중 프로젝트가 없습니다.</div>`;
+    return;
+  }
+  const before = {};                                 // 이전 자리 → 새 자리로 미끄러지게(FLIP)
+  wb.querySelectorAll('.bd-card').forEach(c => { before[c.dataset.name] = c.getBoundingClientRect(); });
+  Object.assign(before, fromRects);
+  const scrollX = wb.querySelector('.bd-lanes')?.scrollLeft || 0;
+
+  const ages = wip.map(bdAge), max = Math.max(...ages, 1), oldest = wip[ages.indexOf(Math.max(...ages))];
+  const moved = wip.filter(p => bdLane(p) !== bdAuto(p)).length;
+  wb.innerHTML = `
+    <div class="bd-stats">
+      <div class="bd-stat"><span>진행 중</span><strong>${wip.length}<small>건</small></strong><em>회사 ${wip.filter(p => p.group === 'work').length} · 집 ${wip.filter(p => p.group === 'home').length}</em></div>
+      <div class="bd-stat"><span>평균 경과</span><strong>${Math.round(ages.reduce((a, b) => a + b, 0) / ages.length)}<small>일</small></strong><em>등록일 기준</em></div>
+      <div class="bd-stat"><span>가장 오래됨</span><strong>${max}<small>일</small></strong><em title="${esc(oldest.name)}">${esc(oldest.name)}</em></div>
+      <div class="bd-stat"><span>결과물 있음</span><strong>${wip.filter(p => p.url).length}<small>건</small></strong><em>바로 열어 볼 수 있음</em></div>
+    </div>
+    <div class="bd-track"><div class="bd-plot" id="bdPlot"></div></div>
+    <div class="bd-bar"><span><span class="bd-mouse">카드를 끌어 칸을 옮기거나, 눌러서 자세히 볼 수 있습니다.</span><span class="bd-touch">카드를 누르면 자세히 보고 칸을 옮길 수 있습니다.</span> 옮긴 배치는 이 브라우저에만 저장됩니다.</span>
+      ${moved ? `<button type="button" class="bd-reset">자동 분류로 되돌리기 (${moved})</button>` : ''}</div>
+    <div class="bd-lanes">${BD_LANES.map(l => {
+      const items = wip.filter(p => bdLane(p) === l.key);
+      return `<section class="bd-lane" data-lane="${l.key}" aria-label="${l.label} ${items.length}건">
+        <h3>${l.label}<span>${items.length}</span></h3><p>${l.rule}</p>
+        ${items.map(p => bdCardHTML(p, max)).join('') || '<div class="bd-empty">해당하는 프로젝트가 없습니다</div>'}
+      </section>`;
+    }).join('')}</div>`;
+  wb.querySelector('.bd-lanes').scrollLeft = scrollX;
+  bdPlot(wip);
+
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  wb.querySelectorAll('.bd-card').forEach((c, i) => {
+    const o = before[c.dataset.name], r = c.getBoundingClientRect();
+    if(!o || !o.width) c.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'none' }],
+      { duration:320, delay:i * 22, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
+    else if(Math.abs(o.left - r.left) + Math.abs(o.top - r.top) > 1)
+      c.animate([{ transform:`translate(${o.left - r.left}px,${o.top - r.top}px)` }, { transform:'none' }],
+        { duration:420, easing:'cubic-bezier(.2,1.15,.35,1)' });
+  });
+}
+
+function bdCardHTML(p, max){
+  const age = bdAge(p);
+  return `<article class="bd-card" data-name="${esc(p.name)}" style="--c:var(--cat-${p.cat})">
+    <div class="bd-top"><i></i>${CAT_LABELS[p.cat]} · ${GROUP_LABELS[p.group]}<b>${age}일째</b></div>
+    <button type="button" class="bd-title" aria-haspopup="dialog">${esc(p.name)}</button>
+    <div class="bd-desc">${esc(p.desc)}</div>
+    <div class="bd-foot"><button type="button" class="fav-btn${isFav(p.name) ? ' active' : ''}" data-fav="${esc(p.name)}" title="즐겨찾기" aria-label="즐겨찾기" aria-pressed="${isFav(p.name)}">★</button>
+      <span>${esc(p.tags.slice(0, 3).join(' · '))}</span>
+      ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">결과 열기 ↗</a>` : ''}</div>
+    <div class="bd-meter" style="width:${(age / max * 100).toFixed(1)}%"></div>
+  </article>`;
+}
+
+// 경과 지도 — 시작일을 가로축에 꽂고, 이름표가 겹치면 위로 쌓는다
+function bdPlot(wip){
+  const plot = document.getElementById('bdPlot'), W = plot.clientWidth;
+  const span = Math.max(...wip.map(bdAge), BD_6M + 20) * 1.02, xOf = age => (1 - age / span) * W;
+  const first = new Date(); first.setDate(1); first.setHours(0, 0, 0, 0);
+  let ticks = '';
+  for(let i = 0; ; i++){
+    const d = new Date(first.getFullYear(), first.getMonth() - i, 1), x = xOf((Date.now() - d) / 86400000);
+    if(x < 8) break;
+    if(W - x > 44) ticks += `<span class="bd-tick" style="left:${x}px">${d.getMonth() + 1}월</span>`;
+  }
+  plot.innerHTML = `<div class="bd-zone first" style="left:0">6개월 넘음</div>
+    <div class="bd-zone" style="left:${xOf(BD_6M)}px">3~6개월</div>
+    <div class="bd-zone" style="left:${xOf(BD_3M)}px">3개월 이내</div>
+    <div class="bd-axis"></div>${ticks}<span class="bd-tick now" style="left:${W}px">오늘</span>`
+    + wip.map(p => `<button type="button" class="bd-pin" data-pin="${esc(p.name)}" style="--c:var(--cat-${p.cat})" aria-label="${esc(p.name)}, ${bdAge(p)}일째"
+      title="${esc(p.name)} · ${p.date} 시작 · ${bdAge(p)}일째"><i></i><span>${esc(p.name.length > 18 ? p.name.slice(0, 17) + '…' : p.name)}</span></button>`).join('');
+  const rows = [];
+  [...plot.querySelectorAll('.bd-pin')].map(el => ({ el, w:el.offsetWidth, x:xOf(bdAge(bdFind(el.dataset.pin))) }))
+    .sort((a, b) => b.x - a.x).forEach(q => {
+      const flip = q.x - 6 + q.w > W, l = flip ? q.x + 6 - q.w : q.x - 6, r = l + q.w;
+      let k = rows.findIndex(row => row.every(s => r + 8 < s.l || l > s.r + 8));
+      if(k < 0) k = rows.push([]) - 1;
+      rows[k].push({ l, r });
+      q.el.classList.toggle('flip', flip);
+      q.el.style.left = l + 'px'; q.el.style.bottom = 38 + k * 25 + 'px';
+      q.el.insertAdjacentHTML('beforebegin', `<div class="bd-stem" style="--c:${q.el.style.getPropertyValue('--c')};left:${q.x - 0.5}px;height:${21 + k * 25}px"></div>`);
+    });
+  plot.style.height = 38 + rows.length * 25 + 34 + 'px';
+}
+
+function bdOpen(p){
+  const dlg = document.getElementById('bdDialog');
+  const kin = projects.filter(q => q !== p && q.status === 'done')
+    .map(q => ({ q, tags:q.tags.filter(t => p.tags.includes(t)) })).filter(k => k.tags.length >= 2)
+    .sort((a, b) => b.tags.length - a.tags.length || b.q.date.localeCompare(a.q.date)).slice(0, 5);
+  dlg.dataset.name = p.name;
+  dlg.style.setProperty('--c', `var(--cat-${p.cat})`);
+  dlg.innerHTML = `<button type="button" class="bd-x" aria-label="닫기">×</button>
+    <div class="bd-top"><i></i>${CAT_LABELS[p.cat]} · ${GROUP_LABELS[p.group]}</div>
+    <h2 id="bdDlgTitle">${esc(p.name)}</h2>
+    <div class="bd-top">${p.date} 시작 · ${bdAge(p)}일째</div>
+    <h4>칸 옮기기</h4>
+    <div class="bd-seg">${BD_LANES.map(l => `<button type="button" data-to="${l.key}" aria-pressed="${bdLane(p) === l.key}">${l.label}</button>`).join('')}</div>
+    <h4>설명</h4><p>${esc(p.desc)}</p>
+    ${p.lineage && p.lineage.length ? `<h4>버전 이력</h4>${lineageHTML(p)}` : ''}
+    <h4>태그</h4><div class="tags">${p.tags.map(t => `<span class="tag tag-filter" data-tag="${esc(t)}" role="button" tabindex="0" title="이 태그로 검색">${esc(t)}</span>`).join('')}</div>
+    ${kin.length ? `<h4>태그가 겹치는 완료 프로젝트</h4>${kin.map(k => `<button type="button" class="network-nb" data-jump="${esc(k.q.name)}" title="타임라인에서 보기"><i style="background:var(--cat-${k.q.cat})"></i><span>${esc(k.q.name)}<small>${esc(k.tags.join(' · '))}</small></span></button>`).join('')}` : ''}
+    <div class="bd-acts">
+      ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">결과 열기 ↗</a>` : ''}
+      ${p.url2 ? `<a href="${esc(p.url2)}" target="_blank" rel="noopener">결과2 ↗</a>` : ''}
+      <button type="button" data-go="network">네트워크에서 보기</button>
+      <button type="button" data-jump="${esc(p.name)}">타임라인에서 보기</button>
+    </div>`;
+  dlg.showModal();
+  dlg.scrollTop = 0;
+}
+
+(function initWipBoard(){   // 1회 등록 — 카드가 다시 그려져도 위임으로 동작
+  const wb = document.getElementById('wipBoard'), dlg = document.getElementById('bdDialog');
+  const mark = (name, on) => {
+    const c = bdCard(name), pin = wb.querySelector(`.bd-pin[data-pin="${CSS.escape(name)}"]`);
+    if(c) c.classList.toggle('on', on);
+    if(pin) pin.classList.toggle('on', on);
+  };
+  const nameAt = e => { const t = e.target.closest('.bd-card, .bd-pin'); return t && (t.dataset.name || t.dataset.pin); };
+  ['pointerover', 'focusin'].forEach(ev => wb.addEventListener(ev, e => { const n = nameAt(e); if(n) mark(n, true); }));
+  ['pointerout', 'focusout'].forEach(ev => wb.addEventListener(ev, e => { const n = nameAt(e); if(n) mark(n, false); }));
+
+  wb.addEventListener('click', e => {
+    if(performance.now() - bdDragEnd < 80) return;   // 끌어 놓은 직후의 클릭은 무시
+    if(e.target.closest('.bd-reset')){
+      bdMoved = {};
+      try { localStorage.removeItem('boardLanes'); } catch {}
+      renderWipBoard(bdItems);
+      return;
+    }
+    const pin = e.target.closest('.bd-pin'), title = e.target.closest('.bd-title');
+    if(pin) bdOpen(bdFind(pin.dataset.pin));
+    else if(title) bdOpen(bdFind(title.closest('.bd-card').dataset.name));
+  });
+
+  // 끌어 옮기기 (마우스·펜). 터치는 스크롤과 겹치므로 상세 창의 "칸 옮기기"를 쓴다
+  let d = null;
+  const laneAt = e => [...wb.querySelectorAll('.bd-lane')].find(l => {
+    const r = l.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top - 40 && e.clientY < r.bottom + 40;
+  });
+  const end = drop => {
+    if(!d) return;
+    const { card, ghost, over, p } = d;
+    d = null;
+    if(!ghost) return;
+    bdDragEnd = performance.now();
+    const rect = ghost.getBoundingClientRect();
+    ghost.remove();
+    card.classList.remove('lifted');
+    document.body.classList.remove('bd-dragging');
+    wb.querySelectorAll('.over').forEach(l => l.classList.remove('over'));
+    if(drop && over && over.dataset.lane !== bdLane(p)) bdSetLane(p, over.dataset.lane, rect);
+    else renderWipBoard(bdItems, { [p.name]:rect });   // 제자리로 돌아감
+  };
+  wb.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.bd-card');
+    if(!card || e.button !== 0 || e.pointerType === 'touch' || e.target.closest('a, .fav-btn')) return;
+    const r = card.getBoundingClientRect();
+    d = { card, p:bdFind(card.dataset.name), x:e.clientX, y:e.clientY, ox:e.clientX - r.left, oy:e.clientY - r.top, w:r.width, px:e.clientX, tilt:0, ghost:null, over:null };
+  });
+  window.addEventListener('pointermove', e => {
+    if(!d) return;
+    if(!d.ghost){
+      if(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+      d.ghost = d.card.cloneNode(true);
+      d.ghost.classList.add('bd-ghost');
+      d.ghost.classList.remove('on');
+      d.ghost.style.width = d.w + 'px';
+      document.body.append(d.ghost);
+      d.card.classList.add('lifted');
+      document.body.classList.add('bd-dragging');
+    }
+    d.tilt = d.tilt * 0.8 + Math.max(-4, Math.min(4, (e.clientX - d.px) * 0.4)) * 0.2;
+    d.px = e.clientX;
+    d.ghost.style.left = e.clientX - d.ox + 'px'; d.ghost.style.top = e.clientY - d.oy + 'px';
+    d.ghost.style.transform = `rotate(${d.tilt.toFixed(2)}deg) scale(1.03)`;
+    d.over = laneAt(e);
+    wb.querySelectorAll('.bd-lane').forEach(l => l.classList.toggle('over', l === d.over));
+  });
+  window.addEventListener('pointerup', () => end(true));
+  window.addEventListener('pointercancel', () => end(false));
+  window.addEventListener('keydown', e => { if(e.key === 'Escape' && d && d.ghost) end(false); });
+
+  dlg.addEventListener('click', e => {
+    const p = bdFind(dlg.dataset.name), to = e.target.closest('[data-to]'), jump = e.target.closest('[data-jump]');
+    if(e.target === dlg){                              // 바깥(배경) 클릭
+      const r = dlg.getBoundingClientRect();
+      if(e.clientX < r.left) dlg.close();
+    } else if(to){
+      bdSetLane(p, to.dataset.to);
+      dlg.querySelectorAll('[data-to]').forEach(b => b.setAttribute('aria-pressed', String(b === to)));
+    } else if(jump){ dlg.close(); jumpToProject(bdFind(jump.dataset.jump)); }
+    else if(e.target.closest('[data-go]')){
+      dlg.close(); setView('network');
+      const n = networkGraph.state().nodes.find(n => n.p === p);
+      if(n.vis) networkGraph.focus(n);
+    } else if(e.target.closest('.bd-x, .tag-filter')) dlg.close();
+  });
+  dlg.addEventListener('close', () => { const c = bdCard(dlg.dataset.name); if(c) c.querySelector('.bd-title').focus({ preventScroll:true }); });
+
+  let w = 0;
+  new ResizeObserver(es => {
+    const nw = es[0].contentRect.width;
+    if(nw && w && nw !== w && document.getElementById('bdPlot')) bdPlot(bdItems.filter(p => p.status === 'wip'));
+    w = nw;
+  }).observe(wb);
+})();
 
 /* ── 뷰 토글 ────────────────────────────────────────────── */
 function setView(v){
