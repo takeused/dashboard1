@@ -239,56 +239,59 @@ a:focus-visible,
 }
 .active-chip button:hover{color:var(--ink)}
 
-/* Timeline */
-.timeline{position:relative;z-index:0;padding-left:24px}
-.timeline::before{
-  content:'';position:absolute;left:0;top:8px;bottom:0;
-  width:1px;background:var(--hairline);
+/* Timeline — 왼쪽 월 탐색기 + 시간 축 */
+.timeline{position:relative;z-index:0;display:grid;grid-template-columns:148px minmax(0,1fr);gap:36px;align-items:start}
+.tl-main{position:relative;padding-left:24px;min-width:0}
+.tl-spine{position:absolute;left:0;top:8px;bottom:0;width:1px;background:var(--hairline)}
+.tl-spine i{position:absolute;left:-0.5px;top:0;width:2px;height:100%;background:var(--primary);transform:scaleY(0);transform-origin:top}
+.tl-nav{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:none;font-variant-numeric:tabular-nums}
+.tl-now{padding:0 0 12px 8px;line-height:1.2}
+.tl-now span{display:block;font-size:12px;color:var(--ink-muted)}
+.tl-now strong{font-size:34px;font-weight:300}
+.tl-now em{font-style:normal;font-size:13px;color:var(--ink-muted);margin-left:6px}
+.tl-year{padding:8px 8px 2px;font-size:11px;color:var(--ink-subtle)}
+.tl-mon{
+  display:grid;grid-template-columns:30px 1fr 18px;align-items:center;gap:6px;width:100%;height:25px;padding:0 8px;
+  border:none;border-left:2px solid transparent;background:none;color:var(--ink-muted);font:inherit;font-size:12px;text-align:left;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
 }
-.month-header{
-  position:sticky;top:0;z-index:5;
-  background:var(--canvas);
-  margin:0 0 12px -24px;padding:10px 0 8px 24px;
-  font-size:13px;font-weight:600;letter-spacing:0.16px;
-  color:var(--ink);border-bottom:1px solid var(--hairline);
-  display:flex;align-items:baseline;gap:8px;
-}
-.date-group{margin-bottom:24px}
-/* date-label은 이제 카드 헤더 내부 인라인 요소로 이동 */
+.tl-mon:hover:not(:disabled){background:var(--surface-1);color:var(--ink)}
+.tl-mon.on{border-left-color:var(--primary);background:var(--surface-1);color:var(--ink);font-weight:600}
+.tl-mon:disabled{cursor:default;opacity:.45}
+.tl-mon b{font-weight:inherit;text-align:right}
+.tl-seg{display:flex;height:8px;transition:width .35s}
+.tl-seg i{flex:var(--n);background:var(--c)}
+.tl-gap{margin:-8px 0 16px;font-size:11px;color:var(--ink-subtle)}
+.date-group{margin-bottom:24px;scroll-margin-top:20px}
 .card-date{
   font-size:12px;font-weight:400;letter-spacing:0.32px;
-  color:var(--ink-muted);white-space:nowrap;flex-shrink:0;
+  color:var(--ink-muted);white-space:nowrap;flex-shrink:0;transition:color .2s;
 }
+.date-group.now .card-date{color:var(--primary);font-weight:600}
 .tl-row{position:relative}
-.tl-row+.tl-row{margin-top:0}
+.tl-row+.tl-row .card{border-top:none}
 .rail-dot{
-  position:absolute;left:-33px;top:24px;
-  width:9px;height:9px;border-radius:50%;
-  box-shadow:0 0 0 3px var(--canvas);
+  position:absolute;left:-28px;top:26px;
+  width:9px;height:9px;border-radius:50%;background:var(--c);
+  box-shadow:0 0 0 3px var(--canvas);transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;
 }
+.date-group.now .rail-dot{transform:scale(1.45);box-shadow:0 0 0 2px var(--canvas),0 0 0 6px color-mix(in srgb,var(--c) 28%,transparent)}
 .timeline.compact .rail-dot{top:14px}
 
 /* Cards — stacked list, shared borders */
 .card{
   background:var(--canvas);
   border:1px solid var(--hairline);
-  padding:20px 24px;
+  padding:18px 24px;
   position:relative;overflow:hidden;
-  transition:background .1s;
 }
-.card+.card{border-top:none}
 .card::before{
-  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);transition:width .2s;
 }
-.card[data-cat="ai"]::before      {background:var(--cat-ai)}
-.card[data-cat="data"]::before    {background:var(--cat-data)}
-.card[data-cat="doc"]::before     {background:var(--cat-doc)}
-.card[data-cat="mcp"]::before     {background:var(--cat-mcp)}
-.card[data-cat="util"]::before    {background:var(--cat-util)}
-.card[data-cat="finance"]::before {background:var(--cat-finance)}
-
 .card:hover{background:var(--surface-1)}
-.card.has-url{cursor:pointer}
+.card:hover::before{width:7px}
+.card .fav-btn,.card .copy-link-btn,.card .open-btn,.card .tag-filter,.card .lin-chip{position:relative;z-index:1}
+.card mark,.tag.hit{background:color-mix(in srgb,#f5a623 38%,transparent);color:inherit}
 
 .card-header{
   display:flex;align-items:center;justify-content:space-between;
@@ -307,9 +310,13 @@ a:focus-visible,
 #favOnlyBtn.active{background:#f5a623;color:#1d1d1f;border-color:#e0951a}
 #urlOnlyBtn.active{background:var(--primary);color:var(--on-primary,#fff);border-color:var(--primary)}
 .card-title{
+  border:none;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;
   font-size:18px;font-weight:400;line-height:1.33;color:var(--ink);
 }
-.card.has-url:hover .card-title{color:var(--primary)}
+.card-title::after{content:'';position:absolute;inset:0}
+.card-title:focus-visible{outline:none}
+.card-title:focus-visible::after{outline:2px solid var(--primary);outline-offset:-2px}
+.card:hover .card-title{color:var(--primary)}
 .card-badges{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap}
 
 /* Group indicator */
@@ -325,10 +332,10 @@ a:focus-visible,
   flex-shrink:0;font-size:12px;font-weight:400;letter-spacing:0.16px;
   padding:1px 8px;border:1px solid;white-space:nowrap;
 }
-.badge.done{color:#166534;border-color:#166534;background:rgba(22,101,52,.06)}
-.badge.wip{color:#92400e;border-color:#92400e;background:rgba(146,64,14,.06)}
+.badge.done{color:var(--cat-doc);border-color:var(--cat-doc);background:color-mix(in srgb,var(--cat-doc) 6%,transparent)}
+.badge.wip{color:var(--cat-mcp);border-color:var(--cat-mcp);background:color-mix(in srgb,var(--cat-mcp) 6%,transparent)}
 .badge.new-badge{color:#fff;border-color:var(--primary);background:var(--primary)}
-.lineage{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--ink-muted)}
+.lineage{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;font-size:12px;color:var(--ink-muted)}
 .lin-chip{padding:1px 8px;border:1px solid var(--hairline);border-radius:999px;background:var(--surface-1);white-space:nowrap;cursor:default}
 .lin-chip i{font-style:normal;color:var(--ink-subtle);margin-left:2px}
 .lin-chip.current{border-color:var(--primary);color:var(--primary);font-weight:600}
@@ -508,7 +515,7 @@ a:focus-visible,
 .timeline.compact .card-title{font-size:14px;line-height:1.4}
 .timeline.compact .card-desc,
 .timeline.compact .tags{display:none}
-.timeline.compact .card-date{display:none}
+.timeline.compact .tl-gap{margin:-4px 0 8px}
 .timeline.compact .open-btn{display:none}
 
 /* ── Network View ────────────────────────────────────────── */
@@ -667,6 +674,10 @@ body.bd-dragging,body.bd-dragging *{cursor:grabbing!important}
 .bd-dlg p{font-size:14px;line-height:1.65}
 .bd-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border:none;background:none;color:var(--ink-muted);font-size:22px;cursor:pointer}
 .bd-x:hover{background:var(--surface-1);color:var(--ink)}
+.bd-step{display:flex;align-items:center;gap:10px;margin:-8px 0 14px -10px;font-size:12px;color:var(--ink-muted);font-variant-numeric:tabular-nums}
+.bd-step button{width:32px;height:32px;border:none;background:none;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.bd-step button:hover:not(:disabled){background:var(--surface-1)}
+.bd-step button:disabled{opacity:.3;cursor:default}
 .bd-seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--hairline)}
 .bd-seg button{border:none;background:none;color:var(--ink);font:inherit;font-size:13px;padding:9px 0;cursor:pointer}
 .bd-seg button+button{border-left:1px solid var(--hairline)}
@@ -767,12 +778,24 @@ body.bd-dragging,body.bd-dragging *{cursor:grabbing!important}
 .search-clear.visible ~ .search-hint{display:none}
 
 /* ── Responsive ──────────────────────────────────────────── */
+@media(max-width:1000px){   /* 월 탐색기를 위쪽 가로 띠로 */
+  .timeline{display:block}
+  .tl-nav{top:0;z-index:5;display:flex;align-items:stretch;overflow:auto hidden;margin-bottom:16px;background:var(--canvas);border-bottom:1px solid var(--hairline)}
+  .tl-now{display:none}
+  .tl-year{flex:none;padding:0 6px 0 10px;align-self:center}
+  .tl-mon{flex:none;width:auto;height:40px;grid-template-columns:auto auto;gap:4px;border-left:none;border-bottom:2px solid transparent}
+  .tl-mon.on{border-bottom-color:var(--primary)}
+  .tl-mon .tl-seg,.tl-mon:disabled{display:none}
+  .date-group{scroll-margin-top:56px}
+}
 @media(max-width:767px){
   .hero-inner h1{font-size:26px;white-space:normal}
   .container{padding:0 16px}
   .utility-strip{padding:0 16px}
   .card-header{flex-direction:column;align-items:flex-start;gap:6px}
-  .card-header-left{flex-direction:column;align-items:flex-start;gap:4px}
+  .card-header-left{flex-wrap:wrap;gap:4px 8px}
+  .card-title{flex-basis:100%}
+  .timeline.compact .card-title{flex-basis:auto}
   .footer-slab h2{font-size:32px}
   .footer-slab{padding:48px 16px}
 }
@@ -1270,14 +1293,19 @@ function render(){
 }
 
 /* ── 타임라인 렌더 ──────────────────────────────────────── */
+let tlItems = [];                                    // 화면에 보이는 순서 — 상세 창의 이전/다음이 따라간다
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function renderTimeline(filtered){
   const tl = document.getElementById('timeline');
+  const had = new Set([...tl.querySelectorAll('.card')].map(c => c.dataset.name));
   tl.innerHTML = '';
   tl.classList.toggle('compact', currentDensity === 'compact');
+  tlItems = [];
 
   if(filtered.length === 0){
     const qPart = currentSearch ? ` · 검색: "<strong>${esc(currentSearch)}</strong>"` : '';
-    tl.innerHTML = `<p style="color:var(--ink-muted);padding:32px 0;font-size:14px;letter-spacing:0.16px">
+    tl.innerHTML = `<p style="grid-column:1/-1;color:var(--ink-muted);padding:32px 0;font-size:14px;letter-spacing:0.16px">
       <strong>${GROUP_LABELS[currentGroup]}</strong> 그룹 ·
       <strong>${CAT_LABELS[currentFilter]}</strong> 카테고리
       ${qPart}에 해당하는 프로젝트가 없습니다.
@@ -1294,14 +1322,117 @@ function renderTimeline(filtered){
   const dateKeys = Object.keys(grouped).sort((a,b) =>
     currentSort === 'asc' ? new Date(a) - new Date(b) : new Date(b) - new Date(a));
   const now = Date.now();
+  const main = document.createElement('div');
+  main.className = 'tl-main';
+  main.innerHTML = '<div class="tl-spine" aria-hidden="true"><i></i></div>';
 
-  dateKeys.forEach(d => {
+  dateKeys.forEach((d, i) => {
+    const gap = i ? Math.round(Math.abs(new Date(d) - new Date(dateKeys[i-1])) / 86400000) : 0;
+    if(gap >= 14) main.insertAdjacentHTML('beforeend', `<div class="tl-gap">${gap}일 간격</div>`);
     const g  = document.createElement('div');
     g.className = 'date-group';
     g.dataset.date = d;
-    grouped[d].forEach(p => g.appendChild(buildTlRow(p, now)));
-    tl.appendChild(g);
+    grouped[d].forEach(p => { tlItems.push(p); g.appendChild(buildTlRow(p, now)); });
+    main.appendChild(g);
   });
+  tl.append(buildTlNav(filtered), main);
+  tlTrack();
+
+  // 처음 보이는 카드만 떠오르며 나타난다 (평소에는 항상 보이는 상태라 효과가 없어도 내용은 남는다)
+  if(reduceMotion()) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return;
+    io.unobserve(e.target);
+    e.target.animate([{ opacity:0, transform:'translateY(18px)' }, { opacity:1, transform:'none' }],
+      { duration:replayActive ? 140 : 420, easing:'cubic-bezier(.2,.8,.2,1)' });
+  }));
+  main.querySelectorAll('.card').forEach(c => { if(!had.has(c.dataset.name)) io.observe(c); });
+}
+
+// 월 탐색기 — 활동이 없던 달도 빈 줄로 남겨 시간의 간격이 보이게 한다
+function buildTlNav(filtered){
+  const by = {};
+  filtered.forEach(p => { const m = by[p.date.slice(0,7)] ??= { n:0, cat:{} }; m.n++; m.cat[p.cat] = (m.cat[p.cat] || 0) + 1; });
+  const keys = Object.keys(by).sort(), all = [], max = Math.max(...keys.map(k => by[k].n));
+  for(let [y, m] = keys[0].split('-').map(Number); ; m === 12 ? (y++, m = 1) : m++){
+    const k = `${y}-${String(m).padStart(2,'0')}`;
+    all.push(k);
+    if(k === keys.at(-1)) break;
+  }
+  if(currentSort !== 'asc') all.reverse();
+  const nav = document.createElement('nav');
+  nav.className = 'tl-nav';
+  nav.setAttribute('aria-label', '월 이동');
+  let year = '';
+  nav.innerHTML = '<div class="tl-now" aria-hidden="true"><span></span><strong></strong><em></em></div>' + all.map(k => {
+    const [y, m] = k.split('-'), d = by[k], head = y !== year ? `<div class="tl-year">${year = y}</div>` : '';
+    const bar = d ? `<span class="tl-seg" style="width:${d.n / max * 100}%">${NG_CATS.filter(([c]) => d.cat[c]).map(([c]) =>
+      `<i style="--n:${d.cat[c]};--c:var(--cat-${c})"></i>`).join('')}</span>` : '<span></span>';
+    return head + `<button type="button" class="tl-mon" data-ym="${k}" data-n="${d ? d.n : 0}"${d ? '' : ' disabled'} aria-label="${y}년 ${+m}월 ${d ? d.n : 0}건"><span>${+m}월</span>${bar}<b>${d ? d.n : ''}</b></button>`;
+  }).join('');
+  return nav;
+}
+
+let tlPin = null, tlPinY = null;                     // 눌러서 이동한 날짜 — 직접 스크롤하기 전까지 현재 위치로 본다
+// 스크롤 위치 → 시간 축 채움 · 현재 날짜 · 현재 월
+function tlTrack(){
+  const tl = document.getElementById('timeline'), main = tl.querySelector('.tl-main');
+  if(tl.hidden || !main) return;
+  const groups = [...main.querySelectorAll('.date-group')];
+  // 기준선은 월 이동 도착점 바로 아래. 페이지 끝에서는 더 스크롤할 수 없으니 화면 아래로 내려가 마지막 달까지 훑는다
+  const base = parseFloat(getComputedStyle(groups[0]).scrollMarginTop) + 40;
+  const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+  const line = base + (innerHeight - base) * Math.max(0, 1 - left / innerHeight);
+  const cur = (tlPin && tlPin.isConnected && tlPin) || groups.findLast(g => g.getBoundingClientRect().top <= line) || groups[0];
+  const r = main.getBoundingClientRect();
+  main.querySelector('.tl-spine i').style.transform = `scaleY(${Math.max(0, Math.min(1, (line - r.top) / r.height))})`;
+  if(cur.classList.contains('now')) return;
+  main.querySelectorAll('.now').forEach(g => g.classList.remove('now'));
+  cur.classList.add('now');
+
+  const nav = tl.querySelector('.tl-nav'), btn = nav.querySelector(`[data-ym="${cur.dataset.date.slice(0,7)}"]`);
+  if(btn.classList.contains('on')) return;
+  nav.querySelectorAll('.on').forEach(b => { b.classList.remove('on'); b.removeAttribute('aria-current'); });
+  btn.classList.add('on');
+  btn.setAttribute('aria-current', 'true');
+  const [y, m] = btn.dataset.ym.split('-'), [a, b, c] = nav.querySelector('.tl-now').children;
+  a.textContent = y + '년'; b.textContent = +m + '월'; c.textContent = btn.dataset.n + '건';
+  const nr = nav.getBoundingClientRect(), br = btn.getBoundingClientRect();   // 페이지는 그대로 두고 탐색기 안에서만 이동
+  nav.scrollBy({ left:br.left - nr.left - (nr.width - br.width) / 2, top:br.top - nr.top - (nr.height - br.height) / 2, behavior:reduceMotion() ? 'auto' : 'smooth' });
+}
+
+function tlGo(group){
+  tlPin = group; tlPinY = null;
+  group.scrollIntoView({ behavior:reduceMotion() ? 'auto' : 'smooth', block:'start' });
+  tlTrack();
+}
+
+(function initTimeline(){   // 1회 등록
+  const tl = document.getElementById('timeline');
+  let raf = 0;
+  const queue = () => { raf ||= requestAnimationFrame(() => { raf = 0; tlTrack(); }); };
+  window.addEventListener('scroll', () => {
+    if(tlPinY !== null && Math.abs(scrollY - tlPinY) > 2) tlPin = tlPinY = null;   // 도착한 뒤 화면이 움직이면 고정 해제
+    else if(tlPin && Math.abs(tlPin.getBoundingClientRect().top - parseFloat(getComputedStyle(tlPin).scrollMarginTop)) < 3) tlPinY = scrollY;
+    queue();
+  }, { passive:true });
+  window.addEventListener('scrollend', () => { if(tlPin) tlPinY = scrollY; });
+  window.addEventListener('resize', queue);
+  ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(ev => window.addEventListener(ev, () => { tlPin = null; }, { passive:true }));
+  tl.addEventListener('click', e => {
+    const mon = e.target.closest('.tl-mon'), title = e.target.closest('.card-title');
+    if(mon) tlGo(tl.querySelector(`.date-group[data-date^="${mon.dataset.ym}"]`));
+    else if(title) bdOpen(projects.find(p => p.name === title.closest('.card').dataset.name), tlItems);
+  });
+})();
+
+// 검색어와 일치하는 부분을 <mark>로 감싼다
+function hl(text){
+  const q = currentSearch.trim().toLowerCase(), low = text.toLowerCase();
+  if(!q) return esc(text);
+  let out = '', at = 0;
+  for(let i; (i = low.indexOf(q, at)) >= 0; at = i + q.length) out += esc(text.slice(at, i)) + `<mark>${esc(text.slice(i, i + q.length))}</mark>`;
+  return out + esc(text.slice(at));
 }
 
 // 이전 버전 목록(lineage) → "v1 · 4.26 → v2 · 4.30 → 현재" 스트립. 현재 라벨은 이름 끝의 vN에서 가져온다.
@@ -1322,19 +1453,18 @@ function buildTlRow(p, now){
 
   const row = document.createElement('div');
   row.className = 'tl-row';
-  row.innerHTML = `<span class="rail-dot" style="background:var(--cat-${p.cat})"></span>`;
+  row.style.setProperty('--c', `var(--cat-${p.cat})`);
+  row.innerHTML = '<span class="rail-dot"></span>';
 
   const c = document.createElement('div');
-  c.className = 'card' + (p.url ? ' has-url' : '');
-  c.dataset.cat   = p.cat;
-  c.dataset.group = p.group;
-  c.dataset.name  = p.name;
+  c.className = 'card';
+  c.dataset.name = p.name;
 
   const urlBtn = p.url
-    ? `<a class="open-btn" href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+    ? `<a class="open-btn" href="${esc(p.url)}" target="_blank" rel="noopener">
         ↗ ${p.url2 ? '결과1' : '결과 열기'}</a>`
       + (p.url2
-        ? `<a class="open-btn" href="${esc(p.url2)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+        ? `<a class="open-btn" href="${esc(p.url2)}" target="_blank" rel="noopener">
         ↗ 결과2</a>`
         : '')
     : '';
@@ -1346,7 +1476,7 @@ function buildTlRow(p, now){
       <div class="card-header-left">
         <button type="button" class="fav-btn${isFav(p.name)?' active':''}" data-fav="${esc(p.name)}" title="즐겨찾기" aria-label="즐겨찾기" aria-pressed="${isFav(p.name)?'true':'false'}">★</button>
         <span class="card-date">${lbl}</span>
-        <span class="card-title">${esc(p.name)}</span>
+        <button type="button" class="card-title" aria-haspopup="dialog">${hl(p.name)}</button>
       </div>
       <div class="card-badges">
         ${newBadge}
@@ -1358,17 +1488,9 @@ function buildTlRow(p, now){
         </button>
       </div>
     </div>
-    <div class="card-desc">${esc(p.desc)}</div>
+    <div class="card-desc">${hl(p.desc)}</div>
     ${lineageHTML(p)}
-    <div class="tags">${p.tags.map(t => `<span class="tag tag-filter" data-tag="${esc(t)}" role="button" tabindex="0" title="이 태그로 검색">${esc(t)}</span>`).join('')}</div>`;
-
-  if(p.url){
-    c.setAttribute('tabindex', '0');
-    c.setAttribute('aria-label', esc(p.name) + ' — 결과 열기');
-    const isInteractive = e => e.target.closest('.open-btn, .copy-link-btn, .tag-filter, .fav-btn');
-    c.addEventListener('click', e => { if(!isInteractive(e)) window.open(p.url,'_blank','noopener'); });
-    c.addEventListener('keydown', e => { if((e.key==='Enter'||e.key===' ') && !isInteractive(e)){ e.preventDefault(); window.open(p.url,'_blank','noopener'); }});
-  }
+    <div class="tags">${p.tags.map(t => `<span class="tag tag-filter${currentSearch.trim() && t.toLowerCase().includes(currentSearch.trim().toLowerCase()) ? ' hit' : ''}" data-tag="${esc(t)}" role="button" tabindex="0" title="이 태그로 검색">${esc(t)}</span>`).join('')}</div>`;
   row.appendChild(c);
   return row;
 }
@@ -1731,11 +1853,7 @@ function jumpToDate(ymd){
   if(currentView !== 'timeline') setView('timeline');
   setTimeout(() => {
     const target = document.querySelector(`.date-group[data-date="${ymd}"]`);
-    if(!target) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' });
-    const lbl = target.querySelector('.date-label');
-    if(lbl){ lbl.style.color = 'var(--primary)'; setTimeout(() => { lbl.style.color = ''; }, 2000); }
+    if(target) tlGo(target);
   }, 100);
 }
 
@@ -2585,30 +2703,34 @@ function bdPlot(wip){
   plot.style.height = 38 + rows.length * 25 + 34 + 'px';
 }
 
-function bdOpen(p){
+let bdList = null;                                   // 이전/다음으로 넘길 목록 (타임라인에서만)
+function bdOpen(p, list){
+  bdList = list && list.includes(p) ? list : null;
+  const at = bdList ? bdList.indexOf(p) : -1, wip = p.status === 'wip', onTl = currentView === 'timeline';
   const dlg = document.getElementById('bdDialog');
-  const kin = projects.filter(q => q !== p && q.status === 'done')
+  const kin = projects.filter(q => q !== p && (!wip || q.status === 'done'))
     .map(q => ({ q, tags:q.tags.filter(t => p.tags.includes(t)) })).filter(k => k.tags.length >= 2)
     .sort((a, b) => b.tags.length - a.tags.length || b.q.date.localeCompare(a.q.date)).slice(0, 5);
   dlg.dataset.name = p.name;
   dlg.style.setProperty('--c', `var(--cat-${p.cat})`);
   dlg.innerHTML = `<button type="button" class="bd-x" aria-label="닫기">×</button>
+    ${bdList ? `<div class="bd-step"><button type="button" data-step="-1" aria-label="이전 프로젝트"${at ? '' : ' disabled'}>‹</button><span>${at + 1} / ${bdList.length}</span><button type="button" data-step="1" aria-label="다음 프로젝트"${at < bdList.length - 1 ? '' : ' disabled'}>›</button></div>` : ''}
     <div class="bd-top"><i></i>${CAT_LABELS[p.cat]} · ${GROUP_LABELS[p.group]}</div>
     <h2 id="bdDlgTitle">${esc(p.name)}</h2>
-    <div class="bd-top">${p.date} 시작 · ${bdAge(p)}일째</div>
-    <h4>칸 옮기기</h4>
-    <div class="bd-seg">${BD_LANES.map(l => `<button type="button" data-to="${l.key}" aria-pressed="${bdLane(p) === l.key}">${l.label}</button>`).join('')}</div>
+    <div class="bd-top">${p.date} ${wip ? `시작 · ${bdAge(p)}일째` : '· 완료'}</div>
+    ${wip && !onTl ? `<h4>칸 옮기기</h4>
+    <div class="bd-seg">${BD_LANES.map(l => `<button type="button" data-to="${l.key}" aria-pressed="${bdLane(p) === l.key}">${l.label}</button>`).join('')}</div>` : ''}
     <h4>설명</h4><p>${esc(p.desc)}</p>
     ${p.lineage && p.lineage.length ? `<h4>버전 이력</h4>${lineageHTML(p)}` : ''}
     <h4>태그</h4><div class="tags">${p.tags.map(t => `<span class="tag tag-filter" data-tag="${esc(t)}" role="button" tabindex="0" title="이 태그로 검색">${esc(t)}</span>`).join('')}</div>
-    ${kin.length ? `<h4>태그가 겹치는 완료 프로젝트</h4>${kin.map(k => `<button type="button" class="network-nb" data-jump="${esc(k.q.name)}" title="타임라인에서 보기"><i style="background:var(--cat-${k.q.cat})"></i><span>${esc(k.q.name)}<small>${esc(k.tags.join(' · '))}</small></span></button>`).join('')}` : ''}
+    ${kin.length ? `<h4>태그가 겹치는 ${wip ? '완료 ' : ''}프로젝트</h4>${kin.map(k => `<button type="button" class="network-nb" data-jump="${esc(k.q.name)}" title="${onTl ? '자세히 보기' : '타임라인에서 보기'}"><i style="background:var(--cat-${k.q.cat})"></i><span>${esc(k.q.name)}<small>${esc(k.tags.join(' · '))}</small></span></button>`).join('')}` : ''}
     <div class="bd-acts">
       ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">결과 열기 ↗</a>` : ''}
       ${p.url2 ? `<a href="${esc(p.url2)}" target="_blank" rel="noopener">결과2 ↗</a>` : ''}
       <button type="button" data-go="network">네트워크에서 보기</button>
-      <button type="button" data-jump="${esc(p.name)}">타임라인에서 보기</button>
+      ${onTl ? '' : `<button type="button" data-jump="${esc(p.name)}">타임라인에서 보기</button>`}
     </div>`;
-  dlg.showModal();
+  if(!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
 
@@ -2685,6 +2807,18 @@ function bdOpen(p){
   window.addEventListener('pointercancel', () => end(false));
   window.addEventListener('keydown', e => { if(e.key === 'Escape' && d && d.ghost) end(false); });
 
+  const step = n => {
+    const q = bdList && bdList[bdList.indexOf(bdFind(dlg.dataset.name)) + n];
+    if(!q) return;
+    bdOpen(q, bdList);
+    const c = document.querySelector(`#timeline .card[data-name="${CSS.escape(q.name)}"]`);
+    if(c) c.scrollIntoView({ block:'center' });      // 창 뒤의 목록도 함께 따라간다
+    const b = dlg.querySelector(`[data-step="${n}"]`);
+    (b.disabled ? dlg.querySelector('.bd-x') : b).focus();
+  };
+  dlg.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight') step(1); else if(e.key === 'ArrowLeft') step(-1);
+  });
   dlg.addEventListener('click', e => {
     const p = bdFind(dlg.dataset.name), to = e.target.closest('[data-to]'), jump = e.target.closest('[data-jump]');
     if(e.target === dlg){                              // 바깥(배경) 클릭
@@ -2693,14 +2827,16 @@ function bdOpen(p){
     } else if(to){
       bdSetLane(p, to.dataset.to);
       dlg.querySelectorAll('[data-to]').forEach(b => b.setAttribute('aria-pressed', String(b === to)));
-    } else if(jump){ dlg.close(); jumpToProject(bdFind(jump.dataset.jump)); }
+    } else if(e.target.closest('[data-step]')) step(+e.target.closest('[data-step]').dataset.step);
+    else if(jump && currentView === 'timeline') bdOpen(bdFind(jump.dataset.jump), tlItems);
+    else if(jump){ dlg.close(); jumpToProject(bdFind(jump.dataset.jump)); }
     else if(e.target.closest('[data-go]')){
       dlg.close(); setView('network');
       const n = networkGraph.state().nodes.find(n => n.p === p);
       if(n.vis) networkGraph.focus(n);
     } else if(e.target.closest('.bd-x, .tag-filter')) dlg.close();
   });
-  dlg.addEventListener('close', () => { const c = bdCard(dlg.dataset.name); if(c) c.querySelector('.bd-title').focus({ preventScroll:true }); });
+  dlg.addEventListener('close', () => { const c = document.querySelector(`${currentView === 'wip' ? '#wipBoard .bd-card' : '#timeline .card'}[data-name="${CSS.escape(dlg.dataset.name)}"]`); if(c) c.querySelector('.bd-title, .card-title').focus({ preventScroll:true }); });
 
   let w = 0;
   new ResizeObserver(es => {
