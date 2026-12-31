@@ -1478,5 +1478,49 @@
       "HTML",
       "프레젠테이션"
     ]
+  },
+  {
+    "date": "2026-11-12",
+    "group": "work",
+    "name": "하루한칸",
+    "desc": "하루 한 가지 성취를 쌓는 루틴 체크리스트와 뽀모도로 타이머를 합친 미니 웹앱 — 빗소리·모닥불 배경음, 스탬프 기록, 휴대폰 홈 화면 설치(PWA) 지원",
+    "cat": "util",
+    "status": "done",
+    "tags": [
+      "HTML",
+      "JavaScript",
+      "PWA",
+      "생산성"
+    ]
+  },
+  {
+    "date": "2026-11-16",
+    "group": "work",
+    "name": "인터랙티브 모션 브리핑",
+    "desc": "테슬라·엔비디아·국가 R&D 정책 등을 다룬 HTML 브리핑 덱 모음과 재사용 스킬 — 레버로 조작하는 차트, 모션 영상, 글자 편집과 단일 HTML 저장 지원",
+    "cat": "doc",
+    "status": "done",
+    "url": "https://interactive-motion-briefing-present.vercel.app/",
+    "tags": [
+      "HTML",
+      "JavaScript",
+      "프레젠테이션",
+      "Skills",
+      "Vercel"
+    ]
+  },
+  {
+    "date": "2026-11-20",
+    "group": "work",
+    "name": "Aside 업무 자동화",
+    "desc": "Claude Code가 만든 결과물을 사람이 승인하면 Aside 브라우저가 배포하는 업무 자동화 — 메일 브리핑·정부 공고 감시 등 스킬 7종과 루틴 12종 구성",
+    "cat": "util",
+    "status": "wip",
+    "tags": [
+      "Claude Code",
+      "Skills",
+      "자동화",
+      "MCP"
+    ]
   }
 ]
